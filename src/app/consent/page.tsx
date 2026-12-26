@@ -52,7 +52,7 @@ export default async function Consent({ searchParams }: { searchParams: Promise<
             {wantsChanges && <Button type="submit" formAction={answer.bind(null, oauthQuery, true, undefined)} variant="outline" className="h-12 rounded-xl text-base">{t('Read and change')}</Button>}
             <Button type="submit" formAction={answer.bind(null, oauthQuery, false, undefined)} variant="outline" className="h-12 rounded-xl text-base">{t('Don’t allow')}</Button>
           </form>
-          <p className="mt-4 text-sm text-muted-foreground">{t('You can disconnect it any time under “Your data”.')}</p>
+          <p className="mt-4 text-sm text-muted-foreground">{t('You can disconnect it any time under “Your account”.')}</p>
         </>
       )}
     </main>

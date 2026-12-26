@@ -11,7 +11,7 @@ export default async function VenueAccount({ slug }: { slug: string }) {
   const user = await currentUser();
   const role = user ? await roleOf(venue, user.id) : null;
   const links = user
-    ? [{ href: '/account', label: t('Your data and privacy') }, ...(role ? [{ href: `/v/${slug}/manage`, label: t('Manage') }] : [])]
+    ? [{ href: '/account', label: t('Your account') }, ...(role ? [{ href: `/v/${slug}/manage`, label: t('Manage') }] : [])]
     : [{ href: `/sign-in?back=/v/${slug}`, label: t('Sign in') }, { href: '/privacy', label: t('Privacy') }, { href: '/terms', label: t('Terms') }];
   return (
     <div className="flex flex-none items-center gap-2">

@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.6.0
+
+- "Your account": name, language, passkeys, other devices, connected apps, your data and account deletion in one place, also inside management.
+- Signing out takes you to the sign-in page.
+
 ## 0.5.0
 
 - Passkeys: create one under "Your data" and sign in with your fingerprint, face or screen lock. The email link keeps working.

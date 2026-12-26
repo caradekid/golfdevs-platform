@@ -67,6 +67,7 @@ Follow these rules in every change to what people see. When a rule and a screen 
 - Events: name, when, price and action; details and withdrawal folded away; places only when few are left.
 - Subscriptions and packs: what is bought and its price in view; terms, fees, cancellation, gifts and redeeming folded away.
 - Sign-in and home page: a single field and a single button; account and "Sign out" behind the icon.
+- Your account: one screen (`src/app/account/settings.tsx`), shown on its own and inside management; name and language in view, the rest folded, "Sign out" last.
 - Emails: one template (`src/lib/email-template.ts`): venue name (or wordmark), title, short text, details block, one button, links written as words (never a bare address), plain-text version. A confirmed booking's button is "Add to calendar" (`.ics`, `src/lib/calendar.ts`).
 
 ## Venue pages (player)

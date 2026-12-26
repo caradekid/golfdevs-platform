@@ -51,7 +51,6 @@ export const player: Messages = {
   'Packs and gifts': ['Bonos y regalos', 'Bons i regals', 'Bonos e agasallos'],
   'Manage': ['Gestionar', 'Gestiona', 'Xestionar'],
   'Other venues': ['Otros locales', 'Altres locals', 'Outros locais'],
-  'Your data and privacy': ['Tus datos y privacidad', 'Les teves dades i privacitat', 'Os teus datos e privacidade'],
   'Privacy': ['Privacidad', 'Privacitat', 'Privacidade'],
   'Pick the new slot. Your current booking stays until you confirm.': ['Elige la nueva hora. Tu reserva actual se mantiene hasta que confirmes.', 'Tria la nova hora. La reserva actual es manté fins que confirmis.', 'Escolle a nova hora. A túa reserva actual mantense ata que confirmes.'],
   'Keep as is': ['Dejarla como está', 'Deixa-la com està', 'Deixala como está'],

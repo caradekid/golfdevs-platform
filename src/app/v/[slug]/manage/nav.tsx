@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, CalendarOff, ClipboardCheck, Contact, CreditCard, Receipt, ExternalLink, History, LayoutDashboard, Link2, ListChecks, Menu, Plug, Settings, Tag, Trophy, Users, X } from 'lucide-react';
+import { CalendarDays, CalendarOff, CircleUserRound, ClipboardCheck, Contact, CreditCard, Receipt, ExternalLink, History, LayoutDashboard, Link2, ListChecks, Menu, Plug, Settings, Tag, Trophy, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef } from 'react';
@@ -18,6 +18,7 @@ export default function Nav({ brand, groups, site }: Props) {
   const t = useT();
   const path = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
+  const account = `${site}/manage/account`;
 
   const list = (
     <nav aria-label={t('Menu')} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
@@ -36,9 +37,15 @@ export default function Nav({ brand, groups, site }: Props) {
           })}
         </div>
       ))}
-      <Link href={site} className={`${row} mt-auto text-primary-foreground hover:bg-white/10`}>
-        <ExternalLink aria-hidden className="size-4 flex-none" />{t('View venue page')}
-      </Link>
+      <div className="mt-auto flex flex-col gap-0.5">
+        <Link href={account} aria-current={path === account ? 'page' : undefined} onClick={() => drawer.current?.close()}
+          className={`${row} text-primary-foreground ${path === account ? 'bg-white/20' : 'hover:bg-white/10'}`}>
+          <CircleUserRound aria-hidden className="size-4 flex-none" />{t('Your account')}
+        </Link>
+        <Link href={site} className={`${row} text-primary-foreground hover:bg-white/10`}>
+          <ExternalLink aria-hidden className="size-4 flex-none" />{t('View venue page')}
+        </Link>
+      </div>
     </nav>
   );
 
