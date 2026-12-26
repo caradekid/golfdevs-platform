@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.9.2
+
+- History is shown in the reader’s language, with its dates and amounts, including what was already recorded.
+
 ## 0.9.1
 
 - Emails fit a phone: a long address or code wraps, and the venue's name and the footer line up with the text.

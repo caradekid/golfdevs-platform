@@ -1,6 +1,7 @@
 import { jsonb, index, boolean, check, date, foreignKey, integer, pgTable, smallint, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import type { DurationPrice, GroupPrice } from '../lib/pricing';
+import type { Action } from '../lib/history';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull().defaultNow();
@@ -550,7 +551,7 @@ export const auditLog = pgTable('audit_log', {
   id: uuid('id').primaryKey().defaultRandom(),
   venueId: venueId(),
   actorId: text('actor_id').notNull().references(() => user.id),
-  action: text('action').notNull(),
+  action: text('action').$type<Action>().notNull(),
   detail: text('detail').notNull(),
   at: createdAt(),
   // Which assistant made the change on the person's behalf, if any. Set by the database (see db/tenant.ts)
