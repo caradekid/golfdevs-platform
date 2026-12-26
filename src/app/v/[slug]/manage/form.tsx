@@ -18,7 +18,7 @@ export default function ActionForm({ slug, op, submit, primary = true, danger, c
       {children}
       <Button type="submit" variant={danger ? 'destructive' : primary ? 'default' : 'outline'} className="h-10 rounded-xl px-4" disabled={pending}>{pending && <Loader2 aria-hidden className="animate-spin" />}{submit}</Button>
       {state.error && <span className="error" role="alert">{state.error}</span>}
-      {state.ok && !pending && <span role="status">{t('Saved')}</span>}
+      {state.ok && !pending && <span role="status">{state.message ?? t('Saved')}</span>}
     </form>
   );
 }

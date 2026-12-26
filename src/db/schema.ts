@@ -139,6 +139,11 @@ export const venue = pgTable('venue', {
   maxActiveBookings: smallint('max_active_bookings').notNull().default(3),
   cancelNoticeHours: smallint('cancel_notice_hours').notNull().default(24),
   address: text('address'),
+  // Who runs the venue, shown to players at /v/<slug>/legal
+  legalName: text('legal_name'),
+  taxId: text('tax_id'),
+  legalAddress: text('legal_address'),
+  contactEmail: text('contact_email'),
   // The venue's own Stripe account, where its card payments go once Stripe has accepted it
   stripeAccount: text('stripe_account'),
   stripeReady: boolean('stripe_ready').notNull().default(false),

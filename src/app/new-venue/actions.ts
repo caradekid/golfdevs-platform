@@ -34,7 +34,7 @@ export async function create(_: { error?: string }, form: FormData): Promise<{ e
         rows: [{ label: t('Your players book at'), value: url }], button: { label: t('Manage my venue'), url: `${url}/manage` },
       }));
     }
-    next = owner.id === user.id ? `/v/${venue.slug}/manage/settings` : `/v/${venue.slug}`;
+    next = owner.id === user.id ? `/v/${venue.slug}/manage/start` : `/v/${venue.slug}`;
   } catch (error) {
     if (error instanceof BookingError) return { error: (await getT())(error.english, error.vars) };
     throw error;

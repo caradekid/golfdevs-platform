@@ -6,6 +6,7 @@ import { getT } from '@/lib/i18n/server';
 import { proposals } from '@/lib/mcp-write';
 import { staffContext } from './context';
 import Nav, { type Item } from './nav';
+import { setupSteps } from '@/lib/setup';
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -15,9 +16,12 @@ export default async function Layout({ children, params }: { children: React.Rea
   const base = `/v/${slug}/manage`;
   const waiting = (await proposals(venue, user.id)).length;
   const owner = role === 'owner';
+  const toSetUp = owner ? (await setupSteps(venue)).filter((s) => !s.done).length : 0;
   // Daily work, what is sold, how the venue is run
   const groups: Item[][] = [
     [
+      // First while something is missing; afterwards it is just where the booking link is
+      ...(toSetUp ? [{ href: `${base}/start`, label: `${t('Set up')} (${toSetUp})`, icon: 'setup' as const }] : []),
       ...(owner ? [{ href: `${base}/dashboard`, label: t('Dashboard'), icon: 'dashboard' as const }] : []),
       { href: base, label: t('Calendar'), icon: 'calendar' },
       // Only there when there is something to say yes or no to
@@ -33,6 +37,7 @@ export default async function Layout({ children, params }: { children: React.Rea
     ],
     [
       ...(owner ? [{ href: `${base}/team`, label: t('Team'), icon: 'team' as const }] : []),
+      ...(toSetUp ? [] : [{ href: `${base}/start`, label: t('Booking link'), icon: 'link' as const }]),
       { href: `${base}/history`, label: t('History'), icon: 'history' },
       { href: `${base}/integrations`, label: t('Integrations'), icon: 'integrations', also: `${base}/assistant` },
       { href: `${base}/settings`, label: owner ? t('Settings') : t('Closures'), icon: owner ? 'settings' : 'closures' },

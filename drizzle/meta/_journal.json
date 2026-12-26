@@ -372,6 +372,20 @@
       "when": 1798280819355,
       "tag": "0052_propuestas_permiso",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798281850839,
+      "tag": "0053_datos_del_local",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1798281851381,
+      "tag": "0054_datos_del_local_permiso",
+      "breakpoints": true
     }
   ]
 }

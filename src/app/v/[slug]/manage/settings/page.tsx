@@ -78,6 +78,15 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
             <PhotoForm slug={slug} kind="logo" />
             <PhotoForm slug={slug} kind="photo" />
           </More>
+          <More label={t('Business details')}>
+            <ActionForm slug={slug} op="business" submit={t('Save')} className="stack">
+              <label>{t('Business name')} <input name="legalName" defaultValue={venue.legalName ?? ''} maxLength={120} autoComplete="organization" /></label>
+              <label>{t('Tax ID')} <input name="taxId" defaultValue={venue.taxId ?? ''} maxLength={20} /></label>
+              <label>{t('Registered address')} <input name="legalAddress" defaultValue={venue.legalAddress ?? ''} maxLength={200} placeholder={venue.address ?? ''} /></label>
+              <label>{t('Email')} <input type="email" name="contactEmail" defaultValue={venue.contactEmail ?? ''} maxLength={120} /></label>
+              <small>{t('Players see these details.')}</small>
+            </ActionForm>
+          </More>
           <More label={t('Name and booking rules')}>
           <ActionForm slug={slug} op="rules" submit={t('Save')} className="stack">
             <label>{t('Name')} <input name="name" defaultValue={venue.name} required /></label>

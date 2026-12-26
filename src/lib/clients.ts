@@ -1,11 +1,11 @@
 /** The venue's players as the team sees them: everyone who has booked, signed up, subscribed or holds credit. */
 import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
-import { booking, clientNote, credit, event, eventSignup, membership, membershipPlan, payment, resource, user } from '@/db/schema';
+import { booking, clientNote, credit, event, eventSignup, membership, membershipPlan, payment, resource, user, venueMember } from '@/db/schema';
 import type { Tx } from '@/db/tenant';
 import { BookingError, release, type Venue } from './bookings';
 import { wallet } from './credit';
 import { bill, summary } from './membership';
-import { as, log, team } from './staff';
+import { accountFor, as, log, owner, team } from './staff';
 
 /** What is waiting to be collected. A booking still being paid online is not owed yet. */
 export async function debts(tx: Tx) {
@@ -41,6 +41,8 @@ async function everyone(tx: Tx, now: Date) {
   for (const r of await tx.select({ id: eventSignup.userId }).from(eventSignup).innerJoin(event, eq(event.id, eventSignup.eventId))) ids.add(r.id);
   for (const r of await subscriptions(tx, now)) ids.add(r.userId);
   for (const r of await tx.select({ id: credit.ownerId }).from(credit)) if (r.id) ids.add(r.id);
+  // Imported clients have done nothing here yet
+  for (const r of await tx.select({ id: venueMember.userId }).from(venueMember).where(eq(venueMember.role, 'player'))) ids.add(r.id);
   return ids;
 }
 
@@ -115,5 +117,52 @@ export function saveContact(v: Venue, actorId: string, userId: string, input: { 
       .onConflictDoUpdate({ target: [clientNote.venueId, clientNote.userId], set: { note, phone } });
     const [who] = await tx.select({ email: user.email }).from(user).where(eq(user.id, userId));
     await log(tx, v, actorId, 'Client details changed', who.email);
+  });
+}
+
+const MOST_ROWS = 500;
+
+/** Rows copied from a spreadsheet, or a CSV: a name, an email and maybe a mobile, in any order. */
+export function readRows(pasted: string) {
+  const lines = pasted.split(/\r?\n/).filter((l) => l.trim());
+  const rows: { email: string; name: string; phone: string | null }[] = [];
+  let skipped = 0;
+  for (const [i, line] of lines.entries()) {
+    const cells = line.split(line.includes('\t') ? '\t' : line.includes(';') ? ';' : ',').map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
+    const email = cells.find((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+    if (!email) {
+      if (i > 0) skipped++; // the first line without an email is the column names
+      continue;
+    }
+    let phone: string | null = null;
+    let name = '';
+    for (const cell of cells.filter((c) => c && c !== email)) {
+      if (/^[+\d\s().-]+$/.test(cell)) {
+        try { phone ??= mobile(cell); } catch { /* not a mobile: left out */ }
+      } else name = name ? `${name} ${cell}` : cell;
+    }
+    rows.push({ email, name: name.slice(0, 80), phone });
+  }
+  return { rows, skipped };
+}
+
+/** Adds them as clients. Nobody is emailed, and what an account or a client file already says is kept. */
+export async function importClients(v: Venue, actorId: string, pasted: string) {
+  const { rows, skipped } = readRows(pasted);
+  if (!rows.length) throw new BookingError('There is no line with a valid email');
+  if (rows.length > MOST_ROWS) throw new BookingError('Import up to {count} at a time', { count: MOST_ROWS });
+  return as(v, actorId, owner, async (tx) => {
+    const done = new Set<string>();
+    for (const row of rows) {
+      const person = await accountFor(tx, row.email, row.name);
+      await tx.insert(venueMember).values({ venueId: v.id, userId: person.id, role: 'player' }).onConflictDoNothing();
+      if (row.phone) {
+        await tx.insert(clientNote).values({ venueId: v.id, userId: person.id, note: '', phone: row.phone })
+          .onConflictDoUpdate({ target: [clientNote.venueId, clientNote.userId], set: { phone: row.phone }, setWhere: isNull(clientNote.phone) });
+      }
+      done.add(person.id);
+    }
+    await log(tx, v, actorId, 'Clients imported', String(done.size));
+    return { added: done.size, skipped };
   });
 }

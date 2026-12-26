@@ -19,7 +19,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ show?:
 export default async function Clients({ params, searchParams }: Props) {
   const { slug } = await params;
   const query = await searchParams;
-  const { venue, user } = await staffContext(slug);
+  const { venue, user, role } = await staffContext(slug);
   const t = await getT();
   const show = query.show === 'owing' || query.show === 'subscribers' ? query.show : undefined;
   const all = await clientList(venue, user.id);
@@ -48,6 +48,16 @@ export default async function Clients({ params, searchParams }: Props) {
     <>
       <PageHead title={t('Clients')} />
       <List rows={rows} filters={filters} keep={keep} total={all.length} selected={file?.id} />
+      {role === 'owner' && (
+        <div className="mt-4">
+          <More label={t('Import clients')}>
+            <ActionForm slug={slug} op="importClients" submit={t('Import clients')} primary={false} className="stack">
+              <label>{t('Paste the rows from your spreadsheet: name, email and mobile')}<textarea name="rows" rows={6} required /></label>
+              <small>{t('Nobody is emailed. Import only people who are already your clients.')}</small>
+            </ActionForm>
+          </More>
+        </div>
+      )}
 
       {file && (
         <>
