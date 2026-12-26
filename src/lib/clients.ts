@@ -1,6 +1,6 @@
 /** The venue's players as the team sees them: everyone who has booked, signed up, subscribed or holds credit. */
-import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
-import { booking, clientNote, credit, event, eventSignup, membership, membershipPlan, payment, resource, user, venueMember } from '@/db/schema';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { booking, clientNote, credit, event, eventSignup, membership, membershipPlan, payment, resource, user, venueMember, venue } from '@/db/schema';
 import type { Tx } from '@/db/tenant';
 import { BookingError, release, type Venue } from './bookings';
 import { wallet } from './credit';
@@ -15,7 +15,14 @@ export async function debts(tx: Tx) {
   const fees = await tx.select({ userId: membership.userId, cents: payment.amountCents, id: payment.id, at: payment.periodStart })
     .from(payment).innerJoin(membership, eq(membership.id, payment.membershipId))
     .where(and(eq(payment.status, 'pending'), eq(membership.status, 'active')));
+  const signups = await tx.select({
+    userId: eventSignup.userId, cents: payment.amountCents, id: payment.id,
+    at: sql`(${event.startDay} + ${event.startMin} * interval '1 minute') at time zone ${venue.timezone}`.mapWith((value) => new Date(value)),
+  }).from(payment).innerJoin(eventSignup, eq(eventSignup.id, payment.signupId))
+    .innerJoin(event, eq(event.id, eventSignup.eventId)).innerJoin(venue, eq(venue.id, event.venueId))
+    .where(and(eq(payment.status, 'pending'), eq(eventSignup.status, 'confirmed')));
   return [
+    ...signups.map((d) => ({ ...d, kind: 'event' as const })),
     ...bookings.map((d) => ({ ...d, kind: 'booking' as const })),
     ...fees.map((d) => ({ ...d, kind: 'fee' as const, at: d.at! })),
   ].filter((d) => d.cents > 0).sort((a, b) => a.at.getTime() - b.at.getTime());

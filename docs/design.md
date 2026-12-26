@@ -28,6 +28,16 @@ Follow these rules in every change to what people see. When a rule and a screen 
 - The most likely next step comes first in a side sheet (book, in a client's file; collect, when something is owed).
 - A control sits next to what it controls.
 
+## Taste
+
+What a designer checks after the rules are met.
+
+- A zero is silence: a box, a part of a sum or a line worth €0.00 is not shown.
+- One fact per line. A list of amounts is a column, never a run of commas.
+- Links that add something read the same everywhere: "Add plan", "Add pack", without "+".
+- On a phone the header gives way to the content: the first thing to act on is in view without scrolling.
+- A field explains itself in its tooltip, not in a paragraph above the form.
+
 ## What shows and what folds
 
 - Colour and badges only for meaning or an exception. The normal state has no label: if every row has a badge, nobody reads them.
@@ -47,7 +57,7 @@ Follow these rules in every change to what people see. When a rule and a screen 
 
 ## Before opening a pull request
 
-- Look at the screen on a phone and on a desktop.
+- Look at the screen on a phone and on a desktop, with real data and with none.
 - Count the filled buttons.
 - Try to delete each sentence.
 - Check that nothing is misaligned or wraps into a half-empty row.

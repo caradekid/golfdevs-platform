@@ -6,7 +6,7 @@ import {
 } from '@/db/schema';
 import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, cancelIn, carry, insert, locked, release, type Request, type Venue, type Tender } from './bookings';
-import { giveBack, spentOn, takeFor, activate } from './credit';
+import { giveBack, spendOnCharge, spentOn, takeFor, activate } from './credit';
 import { addDays, euros, zonedToUtc, weekdayOf } from './time';
 
 export type Role = 'owner' | 'staff';
@@ -204,14 +204,15 @@ export function sellPack(v: Venue, actorId: string, customer: { email: string; n
 }
 
 /** The customer paid at the front desk for a pending booking. */
-export function markPaid(v: Venue, actorId: string, bookingId: string, now = new Date(), tender?: Tender) {
+export function markPaid(v: Venue, actorId: string, bookingId: string, now = new Date(), tender?: Tender, useCredit = false) {
   return as(v, actorId, team, async (tx) => {
+    const fromCredit = useCredit ? await spendOnCharge(tx, v, bookingId, now) : 0;
     const [done] = await tx.update(payment).set({ status: 'paid', method: 'venue', paidAt: now, tender })
       .where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'pending'))).returning();
     if (!done) throw new BookingError('That booking has no pending charge');
     await tx.update(booking).set({ status: 'confirmed', holdExpiresAt: null })
       .where(and(eq(booking.id, bookingId), eq(booking.status, 'pending')));
-    await log(tx, v, actorId, 'Collected at the venue', euros(done.amountCents));
+    await log(tx, v, actorId, 'Collected at the venue', [done.amountCents ? euros(done.amountCents) : '', fromCredit ? `${euros(fromCredit)} from credit` : ''].filter(Boolean).join(', '));
   });
 }
 

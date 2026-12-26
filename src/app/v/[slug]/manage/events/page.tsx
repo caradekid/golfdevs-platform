@@ -80,7 +80,7 @@ export default async function Events({ params, searchParams }: Props) {
                 {e.signups.map((s) => (
                   <ActionForm key={s.id} slug={slug} op="removeSignup" submit={t('Remove and refund')} primary={false} className="item">
                     <input type="hidden" name="id" value={s.id} />
-                    <span>{s.email}{s.partnerName && ` + ${s.partnerName}`}{s.status === 'pending' && ` ${t('(paying)')}`}</span>
+                    <span>{s.email}{s.partnerName && ` + ${s.partnerName}`}{s.status === 'pending' ? ` ${t('(paying)')}` : s.paymentStatus === 'pending' && <span className="block text-muted-foreground">{t('unpaid')}</span>}</span>
                   </ActionForm>
                 ))}
               </More>

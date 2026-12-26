@@ -25,7 +25,7 @@ export default async function Events({ params }: { params: Promise<{ slug: strin
         header={<>
           <strong className="block">{e.name}</strong>
           <span className="block text-sm text-muted-foreground">{eventWhen(e, t)}</span>
-          <span className="flex flex-wrap gap-x-3 text-sm">
+          <span className="flex flex-col text-sm">
             <span>{e.perSignup === 2 ? t('{price} per pair', { price }) : price}</span>
             {e.membersOnly && <span>{t('subscribers only')}</span>}
             {/* Places only matter when few are left */}
@@ -49,8 +49,8 @@ export default async function Events({ params }: { params: Promise<{ slug: strin
         {e.mine?.status === 'pending' && (
           <Link className={cn(buttonVariants({ variant: events.length === 1 ? 'default' : 'outline' }), 'h-11 rounded-xl px-5 no-underline', events.length === 1 ? 'text-primary-foreground' : 'text-foreground')} href={`/v/${slug}/pay/${e.mine.paymentId}`}>{t('Finish payment')}</Link>
         )}
-        {!e.mine && e.open && e.left > 0 && venue.payAtVenue && e.priceCents > 0 && <p className="m-0 text-sm">{t('Sign up at the venue')}</p>}
-        {user && !e.mine && e.open && e.left > 0 && !(venue.payAtVenue && e.priceCents > 0) && <SignupForm slug={slug} op="join" id={e.id} label={t('Sign up')} pairs={e.perSignup === 2} primary={events.length === 1} />}
+        {e.mine?.status === 'confirmed' && e.mine.paymentStatus === 'pending' && <p className="m-0 text-sm">{t('{amount} to pay at the venue', { amount: price })}</p>}
+        {user && !e.mine && e.open && e.left > 0 && <SignupForm slug={slug} op="join" id={e.id} label={t('Sign up')} pairs={e.perSignup === 2} primary={events.length === 1} />}
         {!e.open && !e.mine && <p className="m-0 text-sm text-muted-foreground">{t('Sign-ups closed')}</p>}
       </Card>
     );

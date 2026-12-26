@@ -34,7 +34,8 @@ export function dayTill(v: Venue, actorId: string, day: string, now = new Date()
     // What was already left unpaid before the day on screen (and, for a day ahead, before now)
     const before = from < now ? from : now;
     const dueNow = owed.filter((d) => d.at >= from && d.at < to);
-    const pendingIds = dueNow.filter((d) => d.kind === 'fee').map((d) => d.id);
+    const pendingIds = dueNow.filter((d) => d.kind !== 'booking').map((d) => d.id);
+    const dueAt = new Map(dueNow.map((d) => [d.id, d.at]));
     const bookingIds = dueNow.filter((d) => d.kind === 'booking').map((d) => d.id);
     const due = [
       ...(bookingIds.length ? await rows().where(and(inArray(payment.bookingId, bookingIds), eq(payment.status, 'pending'))) : []),
@@ -61,7 +62,7 @@ export function dayTill(v: Venue, actorId: string, day: string, now = new Date()
     };
 
     return {
-      due: due.map((r) => line(r, r.bookingAt ?? r.payment.periodStart!)).sort((a, b) => a.at.getTime() - b.at.getTime()),
+      due: due.map((r) => line(r, r.bookingAt ?? dueAt.get(r.payment.id)!)).sort((a, b) => a.at.getTime() - b.at.getTime()),
       paid: paid.map((r) => ({
         ...line(r, r.payment.paidAt!),
         how: (r.payment.method === 'online' ? 'online' : r.payment.tender ?? 'venue') as How,

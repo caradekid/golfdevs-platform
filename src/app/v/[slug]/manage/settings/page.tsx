@@ -104,10 +104,9 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
       {isOwner && (
         <section>
           <h2 className="!mt-0">{t('Simulators and prices')}</h2>
-          <p className="hint">{t('Each slot lasts {minutes} min. The fixed price is per slot. An end time of 00:00 means midnight.', { minutes: venue.slotMinutes })}</p>
           {(() => {
             const editor = (r: (typeof data.resources)[number] | null) => (
-            <More key={r?.id ?? 'new'} label={r?.name ?? t('+ Add simulator')}>
+            <More key={r?.id ?? 'new'} label={r?.name ?? t('Add simulator')}>
               <ActionForm slug={slug} op="resource" submit={t('Save')} className="stack">
                 <input type="hidden" name="id" value={r?.id ?? ''} />
                 <label>{t('Name')} <input name="name" defaultValue={r?.name} required /></label>
@@ -128,8 +127,8 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
                     <input type="hidden" name="resourceId" value={r.id} />
                     <span className="grid grid-cols-2 gap-2">
                       <label>{t('From')} <input type="time" name="from" defaultValue="00:00" required /></label>
-                      <label>{t('To')} <input type="time" name="to" defaultValue="00:00" required /></label>
-                      <label className="col-span-2">{t('Euros per slot')} <input type="number" name="euros" min={0} step="0.01" inputMode="decimal" /></label>
+                      <label title={t('00:00 means midnight')}>{t('To')} <input type="time" name="to" defaultValue="00:00" required /></label>
+                      <label className="col-span-2" title={t('Each slot lasts {minutes} min', { minutes: venue.slotMinutes })}>{t('Euros per slot')} <input type="number" name="euros" min={0} step="0.01" inputMode="decimal" /></label>
                     </span>
                     <span className="chips">{WEEK.map((d) => <label key={d}><input type="checkbox" name="weekday" value={d} />{dayName(d)}</label>)}</span>
                     <small>{t('No days ticked = all. A price for specific days overrides the general one.')}</small>

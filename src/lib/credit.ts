@@ -26,6 +26,31 @@ async function balances(tx: Tx, userId: string, now: Date, lock = false) {
 
 export const wallet = (v: Venue, userId: string, now = new Date()) => withVenue(v.id, (tx) => balances(tx, userId, now));
 
+/** What can be taken from their packs and gifts for this booking. */
+export async function creditFor(tx: Tx, b: { userId: string; resourceId: string }, now: Date, lock = false) {
+  return (await balances(tx, b.userId, now, lock)).filter((c) => covers(c.resourceIds, b.resourceId));
+}
+
+export const creditOnBooking = (v: Venue, bookingId: string, now = new Date()) => withVenue(v.id, async (tx) => {
+  const [found] = await tx.select().from(booking).where(eq(booking.id, bookingId));
+  return found ? (await creditFor(tx, found, now)).reduce((sum, c) => sum + c.balance, 0) : 0;
+});
+
+/** Spends their credit on a booking's pending charge and returns what is still to collect. */
+export async function spendOnCharge(tx: Tx, v: Venue, bookingId: string, now: Date) {
+  const [charge] = await tx.select().from(payment).where(and(eq(payment.bookingId, bookingId), eq(payment.status, 'pending'))).for('update');
+  const [found] = await tx.select().from(booking).where(eq(booking.id, bookingId));
+  if (!charge || !found) return 0;
+  let left = charge.amountCents;
+  for (const c of await creditFor(tx, found, now, true)) {
+    const cents = Math.min(left, c.balance);
+    if (cents > 0) await tx.insert(creditEntry).values({ venueId: v.id, creditId: c.id, bookingId, deltaCents: -cents });
+    left -= cents;
+  }
+  if (left !== charge.amountCents) await tx.update(payment).set({ amountCents: left }).where(eq(payment.id, charge.id));
+  return charge.amountCents - left;
+}
+
 async function codeDiscount(tx: Tx, v: Venue, raw: string, gross: number, now: Date, lock: boolean) {
   const query = tx.select().from(discountCode).where(eq(discountCode.code, raw.trim().toUpperCase()));
   const [found] = await (lock ? query.for('update') : query);
@@ -124,7 +149,7 @@ async function charge(tx: Tx, v: Venue, creditId: string, cents: number) {
   return id;
 }
 
-/** Credit can only be spent when paying online. */
+/** Where players pay at the venue, packs are sold at the desk and no gift cards online. */
 function onlineOnly(v: Venue) {
   if (v.payAtVenue) throw new BookingError('Payments here are made at the venue');
 }

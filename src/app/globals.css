@@ -166,7 +166,7 @@ a.line:hover { background:var(--muted); }
 .share { display:block; height:4px; margin-top:6px; border-radius:999px; background:var(--muted); }
 .share i { display:block; height:4px; border-radius:999px; background:var(--ring); }
 .column { max-width:720px; }
-@media (max-width:767px) { .stats { gap:8px; } .stats .stat { padding:12px; } .stats .stat strong { font-size:22px; } .panel { padding:16px; } }
+@media (max-width:767px) { .stats > :only-child { grid-column:1 / -1; } .stats { gap:8px; } .stats .stat { padding:12px; } .stats .stat strong { font-size:22px; } .panel { padding:16px; } }
 
 /* Team calendar: times and names stay fixed while scrolling */
 .calendar { overflow:auto; max-height:calc(100dvh - 200px); min-height:320px; border:1px solid var(--border); border-radius:16px; overscroll-behavior-x:contain; }
