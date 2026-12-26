@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import CloseLink from '@/components/close-link';
+import Pending from '@/components/pending';
 import More from '@/components/more';
 import { clientFile, clientList, whatsapp } from '@/lib/clients';
 import { packsOnSale } from '@/lib/credit';
@@ -9,12 +10,12 @@ import { getT } from '@/lib/i18n/server';
 import { euros } from '@/lib/time';
 import { staffContext } from '../context';
 import ActionForm from '../form';
-import { PageHead } from '../ui';
+import { PageHead, Sheet } from '../ui';
 import Tender from '../tender';
 import SellPack from '../sell-pack';
 import List from './list';
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ show?: string; client?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ show?: string; client?: string; import?: string }> };
 
 export default async function Clients({ params, searchParams }: Props) {
   const { slug } = await params;
@@ -46,17 +47,18 @@ export default async function Clients({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHead title={t('Clients')} />
+      <PageHead title={t('Clients')}>
+        {role === 'owner' && <Link className="btn" href={`${base}?${keep}import=1`} scroll={false}>{t('Import clients')}<Pending /></Link>}
+      </PageHead>
       <List rows={rows} filters={filters} keep={keep} total={all.length} selected={file?.id} />
-      {role === 'owner' && (
-        <div className="mt-4">
-          <More label={t('Import clients')}>
-            <ActionForm slug={slug} op="importClients" submit={t('Import clients')} primary={false} className="stack">
-              <label>{t('Paste the rows from your spreadsheet: name, email and mobile')}<textarea name="rows" rows={6} required /></label>
-              <small>{t('Nobody is emailed. Import only people who are already your clients.')}</small>
-            </ActionForm>
-          </More>
-        </div>
+
+      {role === 'owner' && query.import && (
+        <Sheet t={t} close={close} title={t('Import clients')}>
+          <ActionForm slug={slug} op="importClients" submit={t('Import clients')} className="stack">
+            <label>{t('Paste the rows from your spreadsheet: name, email and mobile')}<textarea name="rows" rows={8} required /></label>
+            <small>{t('Nobody is emailed. Import only people who are already your clients.')}</small>
+          </ActionForm>
+        </Sheet>
       )}
 
       {file && (

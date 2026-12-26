@@ -13,10 +13,10 @@ export default async function Groups({ params }: { params: Promise<{ slug: strin
   const t = await getT();
 
   return (
-    <div className="column">
-      <PageHead title={t('Groups and weekly bookings')} />
+    <>
+      <PageHead title={t('Groups & series')} />
       <p className="hint">{t('Several simulators at once, the same time over several weeks, or both. If any slot is taken, nothing is booked.')}</p>
-      <article className="panel">
+      <article className="panel max-w-2xl">
       <ActionForm slug={slug} op="series" submit={t('Book all')} className="stack">
         <label>{t('Name')} <input name="name" required /></label>
         <label>{t('Email')} <input type="email" name="email" required /></label>
@@ -37,6 +37,6 @@ export default async function Groups({ params }: { params: Promise<{ slug: strin
         </div>
       </ActionForm>
       </article>
-    </div>
+    </>
   );
 }

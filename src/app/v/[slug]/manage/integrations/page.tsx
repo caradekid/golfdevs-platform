@@ -17,7 +17,7 @@ export default async function Integrations({ params }: { params: Promise<{ slug:
   const section = 'mt-8 first-of-type:mt-4';
   const title = 'm-0 text-sm font-semibold text-muted-foreground';
   return (
-    <div className="column">
+    <>
       <PageHead title={t('Integrations')} />
       {owner && (
         <section className={section}>
@@ -39,6 +39,6 @@ export default async function Integrations({ params }: { params: Promise<{ slug:
         <h2 className={title}>{t('Assistant')}</h2>
         <Row href={`${base}/assistant`} logo="/integrations/claude.png" name={t('Claude and other assistants')} text={t('Check and book by asking it')} />
       </section>
-    </div>
+    </>
   );
 }

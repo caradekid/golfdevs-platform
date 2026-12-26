@@ -27,9 +27,9 @@ export default async function Start({ params }: { params: Promise<{ slug: string
   const qr = await toDataURL(url, { width: 1024, margin: 2 });
   const snippet = `<a href="${url}">${t('Book')}</a>`;
   return (
-    <div className="column">
+    <>
       <PageHead title={pending ? t('Set up') : t('Booking link')} />
-      <div className="flex flex-col gap-4">
+      <div className="modules">
         {pending && (
           <Panel>
             {steps.map((s) => (
@@ -41,6 +41,7 @@ export default async function Start({ params }: { params: Promise<{ slug: string
             ))}
           </Panel>
         )}
+        <div className="flex flex-col gap-4">
         <Panel title={pending ? t('Booking link') : undefined}>
           <div className="flex flex-col gap-3 py-2">
             <p className="m-0">{t('Send it to your players, or add it as the booking link in your Google Business profile.')}</p>
@@ -60,7 +61,8 @@ export default async function Start({ params }: { params: Promise<{ slug: string
             <Copy text={snippet} label={t('Copy code')} secondary />
           </div>
         </Panel>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
