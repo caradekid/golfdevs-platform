@@ -51,7 +51,7 @@ The accounts are created by their owner. Keys go in each provider's panel or in 
    | `BETTER_AUTH_URL` | `https://your-domain`, with no trailing slash |
    | `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, a new one |
    | `RESEND_API_KEY` | the Resend key |
-   | `MAIL_FROM` | `Bookings <bookings@your-domain>` |
+   | `MAIL_FROM` | `bookings@your-domain` (the sender name is the venue's) |
    | `PLATFORM_ADMINS` | your email: you will be able to sign up venues at `/new-venue` |
    | `PAGOS_SIMULADOS` | `si` on the test site only |
    | `AVISOS_EMAIL` | optional: who receives error alerts (otherwise `PLATFORM_ADMINS`) |

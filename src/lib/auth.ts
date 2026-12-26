@@ -21,6 +21,8 @@ export const auth = betterAuth({
   disabledPaths: ['/token'], // app permissions are only issued through OAuth
   // Emails sent later, without a browser at hand, use the language of the last sign-in
   databaseHooks: {
+    // A sign-in link gives no name, and the calendar needs something to show
+    user: { create: { before: async (user) => ({ data: { ...user, name: user.name || user.email } }) } },
     session: {
       create: {
         after: async (session, ctx) => {
@@ -50,8 +52,11 @@ export const auth = betterAuth({
         // Both routes (form and API) pass here, so nobody can flood an inbox by requesting links
         if (!(await allowSignInLink(email, ctx?.headers?.get('x-forwarded-for')?.split(',')[0].trim()))) return;
         const t = translator(localeOfHeaders(ctx?.headers));
+        // Coming from a venue's page, the email is theirs
+        const slug = new URL(url).searchParams.get('callbackURL')?.match(/\/v\/([a-z0-9-]+)/)?.[1];
+        const [from] = slug ? await db.select({ name: schema.venue.name }).from(schema.venue).where(eq(schema.venue.slug, slug)) : [];
         await sendMail(email, t('Your sign-in link'), {
-          title: t('Sign in'), text: [t('Use this button to sign in. No password needed.')], button: { label: t('Sign in'), url },
+          venue: from?.name, title: t('Sign in'), text: [t('Use this button to sign in. No password needed.')], button: { label: t('Sign in'), url },
           note: t('The link works once and expires in 5 minutes. If you didn’t ask for it, ignore this email.'),
         }, t.locale);
       },

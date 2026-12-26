@@ -74,5 +74,7 @@ test('the team books someone who phones and takes their money', async ({ page })
   await page.getByRole('link', { name: /Phone Caller/ }).click();
   const sheet = page.getByRole('region', { name: 'Booking' });
   await sheet.getByRole('button', { name: 'Mark as paid at venue' }).click();
-  await expect(sheet.getByText('Paid at venue', { exact: true })).toBeVisible();
+  await expect(sheet.getByText(/^paid at venue$/i)).toBeVisible();
+  // Someone who never typed a name still shows in the calendar
+  await expect(page.getByRole('link', { name: new RegExp(player) })).toBeVisible();
 });

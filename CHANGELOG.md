@@ -6,6 +6,9 @@ Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for so
 
 - The team can book someone without an email, with a name and optionally a mobile. Nothing is sent to them.
 - A booking taken at the desk can be left to pay at the venue.
+- Emails come from the venue by name, also the sign-in link asked from its page.
+- A new player without a name shows with their email in the calendar, not blank.
+- Tests that book and collect in a real browser (`npm run test:browser`).
 
 ## 0.8.1
 
