@@ -23,7 +23,7 @@ Requirements: Node 22 and a running Postgres 16.
     npm run dev
 
 No email is sent locally: the sign-in link is printed in the server console.
-Example users: owner@norte.test and owner@canary.test. Tests: `npm test`.
+Example users: owner@norte.test and owner@canary.test. Tests: `npm test`, and `npm run test:browser` (needs Google Chrome).
 
 To publish it: [docs/deploy.md](docs/deploy.md).
 

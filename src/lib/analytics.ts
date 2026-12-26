@@ -6,7 +6,7 @@ import {
 import type { Tx } from '@/db/tenant';
 import type { Venue } from './bookings';
 import { as, owner } from './staff';
-import { addDays, dayIn, weekdayOf, zonedToUtc } from './time';
+import { addDays, dayIn, weekdayOf, zonedToUtc, contact } from './time';
 
 export const CONCEPTS = ['Bookings', 'Packs', 'Gift cards', 'Subscriptions', 'Events and lessons'] as const;
 
@@ -26,7 +26,7 @@ async function movements(tx: Tx, from: Date, to: Date) {
   const rows = await tx.select({
     at: moneyEntry.at, kind: moneyEntry.kind, cents: moneyEntry.cents, method: moneyEntry.method,
     bookingId: payment.bookingId, itemId: payment.itemId, creditKind: credit.kind, creditName: credit.name, plan: membershipPlan.name,
-    event: event.name, sim: resource.name, startsAt: booking.startsAt, email: user.email,
+    event: event.name, sim: resource.name, startsAt: booking.startsAt, email: user.email, name: user.name,
   }).from(moneyEntry)
     .innerJoin(payment, eq(payment.id, moneyEntry.paymentId))
     .leftJoin(bookingItem, eq(bookingItem.id, payment.itemId))
@@ -126,7 +126,10 @@ export function report(v: Venue, actorId: string, month?: string, now = new Date
       .where(and(gt(credit.expiresAt, now), ne(credit.valueCents, 0)));
 
     const spenders = new Map<string, number>();
-    for (const r of rows) if (r.email) spenders.set(r.email, (spenders.get(r.email) ?? 0) + r.signed);
+    for (const r of rows) {
+      const who = r.email && contact(r.email, r.name ?? '');
+      if (who) spenders.set(who, (spenders.get(who) ?? 0) + r.signed);
+    }
     const before = await movements(tx, new Date(0), period.from);
     const earlier = new Set(before.map((r) => r.email));
     const previous = monthOf(v, period.prev, now);
@@ -172,7 +175,7 @@ export function exportCsv(v: Venue, actorId: string, kind: string, month?: strin
     const when = (date: Date) => date.toLocaleString('en-GB', { timeZone: v.timezone, dateStyle: 'short', timeStyle: 'short' });
     if (kind === 'bookings') {
       const list = await tx.select({
-        id: booking.id, startsAt: booking.startsAt, endsAt: booking.endsAt, sim: resource.name, email: user.email,
+        id: booking.id, startsAt: booking.startsAt, endsAt: booking.endsAt, sim: resource.name, email: user.email, name: user.name,
         players: booking.players, priceCents: booking.priceCents, status: booking.status, event: event.name,
       }).from(booking).innerJoin(resource, eq(resource.id, booking.resourceId)).innerJoin(user, eq(user.id, booking.userId))
         .leftJoin(event, eq(event.id, booking.eventId))
@@ -182,7 +185,7 @@ export function exportCsv(v: Venue, actorId: string, kind: string, month?: strin
       return { month: period.month, text: csv([
         ['Start', 'End', 'Simulator', 'Customer', 'Players', 'Price', 'Extras', 'Status'],
         ...list.map((b) => [
-          cell(when(b.startsAt)), cell(when(b.endsAt)), cell(b.sim), cell(b.event ? `Event: ${b.event}` : b.email), String(b.players),
+          cell(when(b.startsAt)), cell(when(b.endsAt)), cell(b.sim), cell(b.event ? `Event: ${b.event}` : contact(b.email, b.name)), String(b.players),
           amount(b.priceCents), cell(items.filter((i) => i.bookingId === b.id).map((i) => i.name).join(', ')), state[b.status],
         ]),
       ]) };
@@ -191,7 +194,7 @@ export function exportCsv(v: Venue, actorId: string, kind: string, month?: strin
     return { month: period.month, text: csv([
       ['Date', 'Type', 'Category', 'Detail', 'Customer', 'Payment method', 'Amount'],
       ...rows.map((r) => [
-        cell(when(r.at)), r.kind === 'charge' ? 'charge' : 'refund', r.concept, cell(r.detail), cell(r.email ?? ''),
+        cell(when(r.at)), r.kind === 'charge' ? 'charge' : 'refund', r.concept, cell(r.detail), cell(r.email ? contact(r.email, r.name ?? '') : ''),
         r.method === 'online' ? 'online' : 'at venue', amount(r.signed),
       ]),
     ]) };

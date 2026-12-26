@@ -28,7 +28,7 @@ export default async function History({ params }: { params: Promise<{ slug: stri
               <div key={r.id} className="line !items-start">
                 <small className="w-11 flex-none pt-0.5 tabular-nums">{format(r.at, { hour: '2-digit', minute: '2-digit' })}</small>
                 <span className="min-w-0 flex-1 md:flex md:justify-between md:gap-4">
-                  <span className="block min-w-0"><strong>{r.action}</strong>{r.detail && <span className="block">{r.detail}</span>}</span>
+                  <span className="block min-w-0"><strong>{r.action}</strong>{r.detail && <span className="block">{r.detail.replace(/[\w-]+@no-email\.invalid/g, t('No email'))}</span>}</span>
                   <small className="md:text-right">{t(person(r.actor))}{r.via && `, ${t('via {name}', { name: r.via })}`}</small>
                 </span>
               </div>

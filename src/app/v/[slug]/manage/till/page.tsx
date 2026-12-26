@@ -33,7 +33,7 @@ export default async function Till({ params, searchParams }: Props) {
   const credit = selected && !selected.how && selected.kind === 'booking' ? await creditOnBooking(venue, selected.bookingId!) : 0;
   const time = (date: Date) => date.toLocaleTimeString(INTL[t.locale], { timeZone: venue.timezone, hour: '2-digit', minute: '2-digit' });
   const total = (lines: Line[]) => lines.reduce((sum, l) => sum + l.cents, 0);
-  const name = (l: Line) => (person(l.email) === l.email ? l.name : t('deleted account'));
+  const name = (l: Line) => (person(l.email) === 'deleted account' ? t('deleted account') : l.name);
   const what = (l: Line) => (l.kind === 'fee' ? t('Subscription fee') : l.kind === 'pack' ? t('Pack') : l.kind === 'event' ? t('Event sign-up') : l.kind === 'extra' ? t('Extra, {name}', { name: l.extra! })
     : l.simulator ? t('Booking, {simulator}', { simulator: l.simulator }) : t('Booking'));
   const ways: Record<How, string> = { cash: t('Cash'), card: t('Card'), venue: t('Not recorded'), online: t('Online') };

@@ -29,7 +29,13 @@ export const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay
 
 export const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 /** Deleted accounts stay in the database with a placeholder email: on screen we just say so. */
-export const person = (email: string) => (email.endsWith('@borrado.invalid') ? 'deleted account' : email);
+/** A client booked by phone has a stand-in address: `.invalid` never receives anything. */
+export const NO_EMAIL = '@no-email.invalid';
+export const hasEmail = (email: string) => !email.endsWith(NO_EMAIL);
+/** What identifies someone in a report: their email, or their name when they gave none. */
+export const contact = (email: string, name: string) => (hasEmail(email) ? email : name);
+
+export const person = (email: string) => (email.endsWith('@borrado.invalid') ? 'deleted account' : hasEmail(email) ? email : 'No email');
 
 export const euros = (cents: number, locale: Locale = 'en') =>
   (cents / 100).toLocaleString(locale === 'en' ? 'en-IE' : INTL[locale], { style: 'currency', currency: 'EUR' });

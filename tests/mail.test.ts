@@ -26,8 +26,10 @@ describe('sending email', () => {
     vi.stubGlobal('fetch', async (url: string, init: RequestInit) => { calls.push([url, init]); return new Response('{}', { status }); });
     await sendMail('ana@sample.test', 'Hello', 'Text');
     expect(calls[0][0]).toBe('https://api.resend.com/emails');
-    expect(JSON.parse(String(calls[0][1].body))).toMatchObject({ from: 'bookings@sample.test', to: 'ana@sample.test', subject: 'Hello', text: 'Text' });
+    expect(JSON.parse(String(calls[0][1].body))).toMatchObject({ from: '"golfdevs" <bookings@sample.test>', to: 'ana@sample.test', subject: 'Hello', text: 'Text' });
     expect(JSON.parse(String(calls[0][1].body)).html).toContain('Hello');
+    await sendMail('ana@sample.test', 'Hello', { venue: 'Tee "<x@bad.test>', title: 'Hi' });
+    expect(JSON.parse(String(calls[1][1].body)).from).toBe('"Tee x@bad.test" <bookings@sample.test>');
     status = 422;
     await expect(sendMail('ana@sample.test', 'Hello', 'Text')).rejects.toThrow(/^The email provider responded 422$/);
   });
