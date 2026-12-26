@@ -50,7 +50,7 @@ export default async function Members({ params, searchParams }: Props) {
             </p>
             {mine.plan.includedMinutes > 0 && (
               <div className="w-full text-sm">
-                <p className="m-0 mb-1">{t('{used} of {total} h used this month', { used: mine.used / 60, total: mine.plan.includedMinutes / 60 })}</p>
+                <p className="m-0 mb-1">{t('{used} of {total} h used this month', { used: (mine.used / 60).toLocaleString(INTL[t.locale]), total: (mine.plan.includedMinutes / 60).toLocaleString(INTL[t.locale]) })}</p>
                 <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary" style={{ width: `${Math.min(100, (mine.used / mine.plan.includedMinutes) * 100)}%` }} /></div>
               </div>
             )}

@@ -64,7 +64,7 @@ export default async function Dashboard({ params, searchParams }: Props) {
     </table>
   );
 
-  const occupancy = busy && pct(busy, open) === 0 ? t('under 1%') : `${pct(busy, open)}%`;
+  const occupancy = busy && pct(busy, open) === 0 ? '<1%' : `${pct(busy, open)}%`;
   const hoursNote = { busy: (busy / 60).toLocaleString(INTL[t.locale]), open: (open / 60).toLocaleString(INTL[t.locale]) };
   const changed = change === null ? null : r.untilToday
     ? t('{change} on the same days of {month}', { change: `${change > 0 ? '+' : ''}${change}%`, month: previousName })

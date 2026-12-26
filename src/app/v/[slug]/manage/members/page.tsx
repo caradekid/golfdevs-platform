@@ -68,7 +68,7 @@ export default async function Members({ params, searchParams }: Props) {
           {data.members.length === 0 && <p>{t('No subscribers yet.')}</p>}
           {data.members.map((m) => (
             <Line
-              key={m.id} href={`${base}?subscriber=${m.id}`} title={m.email} sub={`${m.plan.name}, ${until(m)}`}
+              key={m.id} href={`${base}?subscriber=${m.id}`} title={<span className="block truncate">{m.email}</span>} sub={`${m.plan.name}, ${until(m)}`}
               value={due(m).length > 0 ? <span className="text-destructive">{t('Owes {amount}', { amount: euros(due(m).reduce((sum, f) => sum + f.amountCents, 0), t.locale) })}</span>
                 : m.plan.includedMinutes > 0 ? <small>{hoursText(m)}</small> : undefined}
             />

@@ -261,7 +261,6 @@ export const manage: Messages = {
   'Charged minus refunded': ['Cobrado menos devuelto', 'Cobrat menys retornat', 'Cobrado menos devolto'],
   '{charged} charged, {refunded} refunded': ['{charged} cobrado, {refunded} devuelto', '{charged} cobrat, {refunded} retornat', '{charged} cobrado, {refunded} devolto'],
   'Occupancy': ['Ocupación', 'Ocupació', 'Ocupación'],
-  'under 1%': ['menos del 1%', 'menys de l’1%', 'menos do 1%'],
   '{busy} h of {open}, to date': ['{busy} h de {open}, hasta hoy', '{busy} h de {open}, fins avui', '{busy} h de {open}, ata hoxe'],
   '{busy} h of {open}': ['{busy} h de {open}', '{busy} h de {open}', '{busy} h de {open}'],
   'Bookings': ['Reservas', 'Reserves', 'Reservas'],

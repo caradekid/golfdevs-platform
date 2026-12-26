@@ -16,7 +16,7 @@ export default function VenueTabs({ slug }: { slug: string }) {
     { href: `/v/${slug}/credit`, label: t('Packs') },
   ];
   return (
-    <nav aria-label={t('Sections')} className="flex gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden">
+    <nav aria-label={t('Sections')} className="flex gap-3 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => (
         <Link
           key={tab.href} href={tab.href} aria-current={tab.href === path ? 'page' : undefined}

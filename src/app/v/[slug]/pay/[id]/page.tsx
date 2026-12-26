@@ -79,7 +79,7 @@ export default async function Pay({ params, searchParams }: Props) {
           ) : credit ? (
             <>
               <strong className="block">{credit.kind === 'gift' ? t('Gift card') : credit.name}</strong>
-              <span className="text-sm text-muted-foreground">{t('{amount} of credit · expires after {days} days', { amount: euros(credit.valueCents, t.locale), days: credit.validDays })}</span>
+              <span className="text-sm text-muted-foreground">{t('{amount} of credit, expires after {days} days', { amount: euros(credit.valueCents, t.locale), days: credit.validDays })}</span>
             </>
           ) : event ? (
             <>

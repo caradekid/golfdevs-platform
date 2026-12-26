@@ -129,6 +129,8 @@ button:disabled { cursor:default; }
 /* On a phone the main action sits beside the title, so the other controls keep one row */
 @media (max-width:767px) {
   .head { position:relative; align-content:flex-start; }
+  /* As tall as the button beside it, so what comes under does not touch it */
+  .head h1 { display:flex; align-items:center; min-height:40px; }
   .head-controls:has(> :not(.btn-primary)) { flex-basis:100%; }
   .head-controls .btn-primary { position:absolute; top:0; right:0; }
 }
