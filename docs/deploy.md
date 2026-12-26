@@ -55,6 +55,9 @@ The accounts are created by their owner. Keys go in each provider's panel or in 
    | `PLATFORM_ADMINS` | your email: you will be able to sign up venues at `/new-venue` |
    | `PAGOS_SIMULADOS` | `si` on the test site only |
    | `AVISOS_EMAIL` | optional: who receives error alerts (otherwise `PLATFORM_ADMINS`) |
+   | `LEGAL_NAME`, `LEGAL_EMAIL` | who runs the site, shown in `/privacy` and `/terms` |
+   | `LEGAL_TAX_ID`, `LEGAL_ADDRESS` | only once it does business: Spanish law then asks for them |
+   | `SOURCE_URL` | where your copy of the code is; shows a link on the home page (AGPL) |
    | `CRON_SECRET` | `openssl rand -hex 32`: without it the reminder emails do not go out |
 
    Vercel then sends the reminders once a day (`vercel.json`, 16:00 UTC): one for each booking of the next day.

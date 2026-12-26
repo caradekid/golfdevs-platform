@@ -49,7 +49,7 @@ export default async function Account() {
             : <DeleteForm balance={balanceCents > 0 ? euros(balanceCents, t.locale) : undefined} />}
         </More>
       </article>
-      <p className="mt-6 text-center text-sm"><Link href="/privacy">{t('How we use your data')}</Link></p>
+      <p className="mt-6 text-center text-sm"><Link href="/privacy" className="mr-4">{t('How we use your data')}</Link><Link href="/terms">{t('Terms of use')}</Link></p>
       <div className="mt-2 flex justify-center"><LanguageSelect className="text-sm text-muted-foreground" /></div>
     </Shell>
   );

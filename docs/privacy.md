@@ -13,7 +13,7 @@
 - [ ] Data processing agreement between the site and each venue; and with hosting, email and payments.
 - [ ] Record of processing activities and a breach plan (72 hours to notify).
 - [ ] Retention periods: confirm them and delete only what has expired (today there is no automatic clean-up).
-- [ ] Terms of use and cancellation.
+- [ ] Terms of use and cancellation (draft at `/terms`, with gaps).
 - [ ] State in the notice that the email provider (Resend) stores data in the United States.
 - [ ] Hosting in the EU, HTTPS, tested backups and new keys.
 - [ ] Confirm that the server receives the real IP (`x-forwarded-for`): the per-IP limit depends on it.

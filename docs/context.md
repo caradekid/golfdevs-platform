@@ -60,7 +60,10 @@ Running locally: [README](../README.md).
 **Before a real venue uses it**
 - A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).
 - Real payments: each venue's own Stripe account before charging, named in the privacy notice.
-- Legal: privacy ([privacy.md](privacy.md)), terms of use and invoices.
+- Legal: privacy ([privacy.md](privacy.md)) and terms of use (`/terms`) are drafts for a professional to review. Open
+  points in square brackets: minimum age, withdrawal from subscriptions, refunds of unused credit and the safeguards of
+  providers outside the EU. Before a real venue: its own legal name, tax ID and contact (there is no field for them yet)
+  and the owner's `LEGAL_TAX_ID` and `LEGAL_ADDRESS`. Invoices go through the integrations.
 - Holded has only been tried against a fake: check with a real account whether prices are expected without VAT, the tax
   codes and whether receipts stay as drafts.
 
