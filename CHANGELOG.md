@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.2.0
+
+- Terms of use at `/terms` and an updated privacy notice, both drafts awaiting a professional review.
+- Who runs the site is read from `LEGAL_NAME`, `LEGAL_EMAIL` and, optionally, `LEGAL_TAX_ID` and `LEGAL_ADDRESS`.
+
 ## 0.1.0
 
 First public version: booking for players in four languages; management with calendar, till, clients, groups, events,

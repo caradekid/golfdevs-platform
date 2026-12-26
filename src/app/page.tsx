@@ -72,6 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       </div>
       <p className="mt-8 flex justify-center gap-4 text-sm">
         <Link href="/privacy" className="text-muted-foreground">{t('Privacy')}</Link>
+        <Link href="/terms" className="text-muted-foreground">{t('Terms')}</Link>
         {/* AGPL: whoever uses the site over the network can get its code */}
         {process.env.SOURCE_URL && <a href={process.env.SOURCE_URL} className="text-muted-foreground">{t('Source code')}</a>}
       </p>
