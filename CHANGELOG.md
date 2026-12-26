@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.8.1
+
+- Terms and privacy: the open points are filled in (age, VAT, 14-day withdrawal, unused credit, transfers outside the EU, retention). Still a draft until a professional reviews it.
+
 ## 0.8.0
 
 - Design: a lower venue header, no €0.00 boxes, one fact per line, and the same wording for every "Add" link.
