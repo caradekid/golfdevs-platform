@@ -10,7 +10,7 @@ import { translator } from './i18n';
 import { localeOfHeaders } from './i18n/server';
 import { sendMail } from './mail';
 import { MCP_RESOURCE, MCP_SCOPE, MCP_WRITE_SCOPE } from './mcp-config';
-import { allow } from './throttle';
+import { allowSignInLink } from './throttle';
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg', schema }),
@@ -44,8 +44,7 @@ export const auth = betterAuth({
       storeToken: 'hashed', // reading the database does not let you sign in with pending links
       sendMagicLink: async ({ email, url }, ctx) => {
         // Both routes (form and API) pass here, so nobody can flood an inbox by requesting links
-        const ip = ctx?.headers?.get('x-forwarded-for')?.split(',')[0].trim();
-        if (!(await allow(`email:${email}`, 5)) || (ip && !(await allow(`ip:${ip}`, 30)))) return;
+        if (!(await allowSignInLink(email, ctx?.headers?.get('x-forwarded-for')?.split(',')[0].trim()))) return;
         const t = translator(localeOfHeaders(ctx?.headers));
         await sendMail(email, t('Your sign-in link'), {
           title: t('Sign in'), text: [t('Use this button to sign in. No password needed.')], button: { label: t('Sign in'), url },

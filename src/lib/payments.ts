@@ -50,7 +50,10 @@ export function paymentDetail(v: Venue, paymentId: string, now = new Date(), cho
   });
 }
 
-/** `expected`: what the player saw on screen. If the total has changed, nothing is charged. */
+/**
+ * `expected`: what the player saw on screen, or what was charged. If the total of a booking has changed, nothing is charged.
+ * With 0 nothing at all is confirmed unless it is free.
+ */
 export function settle(v: Venue, paymentId: string, now = new Date(), choice: Choice = {}, expected?: number, intent?: string, subscription?: string) {
   return withVenue(v.id, async (tx) => {
     await release(tx, now);
@@ -65,6 +68,7 @@ export function settle(v: Venue, paymentId: string, now = new Date(), choice: Ch
     if (found.payment.status === 'void' || found.booking?.status === 'cancelled' || found.signup?.status === 'cancelled') return { ...found, result: 'expired' as const };
 
     let amount = found.payment.amountCents;
+    if (expected === 0 && !found.booking && amount !== 0) throw new BookingError('The total has changed: check it before paying');
     if (found.booking) {
       const q = await quote(tx, v, found.booking, choice, now, true);
       if (q.codeError) throw new BookingError(q.codeError);

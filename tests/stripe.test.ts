@@ -4,10 +4,10 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { pool } from '@/db/client';
-import { auditLog, booking, membership, membershipPlan, moneyEntry, openingHours, payment, priceRule, resource, user, venue, venueMember } from '@/db/schema';
+import { auditLog, booking, credit, creditEntry, membership, membershipPlan, moneyEntry, openingHours, payment, priceRule, resource, user, venue, venueMember } from '@/db/schema';
 import { book, cancel, type Venue } from '@/lib/bookings';
 import { alert } from '@/lib/alerts';
-import { completeCheckout, returnFromStripe, startCheckout, syncRefunds } from '@/lib/checkout';
+import { completeCheckout, payOnSite, returnFromStripe, startCheckout, syncRefunds } from '@/lib/checkout';
 import { buyMembership, myMembership, setLeaving } from '@/lib/membership';
 import { subscriptionEvent } from '@/lib/renewals';
 import { configProblems, stripeKey } from '@/lib/env';
@@ -49,7 +49,7 @@ const refunds = () => calls.filter((c) => c.path === 'refunds');
 async function wipe() {
   const [old] = await a().select().from(venue).where(eq(venue.slug, 'test-stripe'));
   if (old) {
-    for (const table of [auditLog, moneyEntry, payment, membership, membershipPlan, booking, venueMember, openingHours, priceRule, resource]) await a().delete(table).where(eq(table.venueId, old.id));
+    for (const table of [creditEntry, credit, auditLog, moneyEntry, payment, membership, membershipPlan, booking, venueMember, openingHours, priceRule, resource]) await a().delete(table).where(eq(table.venueId, old.id));
     await a().delete(venue).where(eq(venue.id, old.id));
   }
   await a().delete(user).where(like(user.email, '%@stripe.test'));
@@ -129,7 +129,7 @@ describe('charging with Stripe', () => {
     const page = () => calls.filter((c) => c.path === 'checkout/sessions').at(-1)!.body;
     // Anyone with the link can pay: without the owner signed in there are no saved cards
     await startCheckout(v, paymentId!, { userId: 'someone-else' }, 2000);
-    expect([page().get('customer'), page().get('customer_email')]).toEqual([null, 'ana@stripe.test']);
+    expect([page().get('customer'), page().get('customer_email')]).toEqual([null, null]);
     await startCheckout(v, paymentId!, { userId: 'st-ana' }, 2000);
     await startCheckout(v, paymentId!, { userId: 'st-ana' }, 2000);
     expect([page().get('customer'), page().get('customer_email'), page().get('saved_payment_method_options[payment_method_save]')])
@@ -149,6 +149,19 @@ describe('charging with Stripe', () => {
     const { paymentId } = await hold(780);
     await expect(startCheckout(v, paymentId!, {}, 1)).rejects.toThrow('The total has changed');
     expect(calls).toHaveLength(0);
+  });
+
+  it('two payments at once with credit for one leave the other unpaid', async () => {
+    const [{ id: creditId }] = await a().insert(credit).values({
+      venueId: v.id, kind: 'pack', name: 'Pack', buyerId: 'st-ana', ownerId: 'st-ana', valueCents: 2000, validDays: 30,
+      activatedAt: now, expiresAt: new Date(now.getTime() + 30 * 86_400_000),
+    }).returning({ id: credit.id });
+    await a().insert(creditEntry).values({ venueId: v.id, creditId, deltaCents: 2000 });
+    const [first, second] = [await hold(1020), await hold(1080)];
+    // A made-up request can leave out what it expects to pay
+    const results = await Promise.allSettled([first, second].map((b) => payOnSite(v, b.paymentId!, { useCredit: true, userId: 'st-ana' }, undefined)));
+    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect([(await state(first.paymentId!)).status, (await state(second.paymentId!)).status].sort()).toEqual(['paid', 'pending']);
   });
 });
 

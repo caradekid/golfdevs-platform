@@ -2,7 +2,7 @@ import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import {
   auditLog, booking, bookingItem, clientNote, credit, creditEntry, event, eventSignup, membership, membershipPlan,
-  payment, resource, session, user, venue, venueMember, waiting,
+  payment, resource, session, stripeCustomer, user, venue, venueMember, waiting,
 } from '@/db/schema';
 import { withVenue } from '@/db/tenant';
 import { connectedApps } from './apps';
@@ -21,7 +21,7 @@ export async function exportData(userId: string) {
     const data = await withVenue(v.id, async (tx) => {
       const bookings = await tx.select({
         id: booking.id, simulator: resource.name, startsAt: booking.startsAt, endsAt: booking.endsAt, players: booking.players,
-        priceCents: booking.priceCents, status: booking.status, noShow: booking.noShow,
+        priceCents: booking.priceCents, discountCents: booking.discountCents, status: booking.status, noShow: booking.noShow, createdAt: booking.createdAt,
       }).from(booking).innerJoin(resource, eq(resource.id, booking.resourceId)).where(eq(booking.userId, userId)).orderBy(desc(booking.startsAt));
       const items = bookings.length
         ? await tx.select({ id: bookingItem.id, bookingId: bookingItem.bookingId, name: bookingItem.name, priceCents: bookingItem.priceCents })
@@ -34,7 +34,7 @@ export async function exportData(userId: string) {
         : [];
       const memberships = await tx.select({ id: membership.id, plan: membershipPlan.name, status: membership.status, startedAt: membership.startedAt, endsAt: membership.endsAt })
         .from(membership).innerJoin(membershipPlan, eq(membershipPlan.id, membership.planId)).where(eq(membership.userId, userId));
-      const signups = await tx.select({ id: eventSignup.id, event: event.name, partnerName: eventSignup.partnerName, status: eventSignup.status })
+      const signups = await tx.select({ id: eventSignup.id, event: event.name, partnerName: eventSignup.partnerName, status: eventSignup.status, createdAt: eventSignup.createdAt })
         .from(eventSignup).innerJoin(event, eq(event.id, eventSignup.eventId)).where(eq(eventSignup.userId, userId));
       const mine = [
         bookings.length ? inArray(payment.bookingId, bookings.map((b) => b.id)) : undefined,
@@ -48,19 +48,21 @@ export async function exportData(userId: string) {
           .from(payment).where(or(...mine))
         : [];
       const actions = await tx.select({ at: auditLog.at, action: auditLog.action }).from(auditLog).where(eq(auditLog.actorId, userId));
-      const waitingFor = await tx.select({ startsAt: waiting.startsAt }).from(waiting).where(eq(waiting.userId, userId));
+      const waitingFor = await tx.select({ startsAt: waiting.startsAt, askedAt: waiting.createdAt }).from(waiting).where(eq(waiting.userId, userId));
       const [teamRecord] = await tx.select({ note: clientNote.note, mobile: clientNote.phone }).from(clientNote).where(eq(clientNote.userId, userId));
+      // The reference Stripe knows them by; the cards themselves are only in Stripe
+      const savedCards = await tx.select({ stripeCustomer: stripeCustomer.customer }).from(stripeCustomer).where(eq(stripeCustomer.userId, userId));
       const role = (await tx.select({ role: venueMember.role }).from(venueMember).where(eq(venueMember.userId, userId)))[0]?.role;
       // A gift code they bought is still theirs; so is the code of a card given to them
       return {
-        role, teamRecord, bookings, waitingFor, extras: items, payments, memberships, events: signups, actions,
+        role, teamRecord, savedCards, bookings, waitingFor, extras: items, payments, memberships, events: signups, actions,
         credit: credits.map((c) => ({ kind: c.kind, name: c.name, valueCents: c.valueCents, code: c.code, bought: c.buyerId === userId, owned: c.ownerId === userId, expiresAt: c.expiresAt })),
         creditMovements: movements,
       };
     });
     if (Object.values(data).some((x) => (Array.isArray(x) ? x.length : x))) places.push({ venue: v.name, ...data });
   }
-  return { exportedAt: new Date(), account: { email: me.email, name: me.name, createdAt: me.createdAt }, sessions, connectedApps: await connectedApps(userId), venues: places };
+  return { exportedAt: new Date(), account: { email: me.email, name: me.name, language: me.locale, emailVerified: me.emailVerified, createdAt: me.createdAt }, sessions, connectedApps: await connectedApps(userId), venues: places };
 }
 
 /** What stops the account being deleted now, and the credit that would be lost. */

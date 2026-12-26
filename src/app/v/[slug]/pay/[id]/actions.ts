@@ -4,10 +4,10 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { BookingError } from '@/lib/bookings';
 import { alert } from '@/lib/alerts';
-import { confirmationMails, startCheckout } from '@/lib/checkout';
+import { payOnSite } from '@/lib/checkout';
 import { stripeKey } from '@/lib/env';
 import { getT } from '@/lib/i18n/server';
-import { settle, simulatedPayments } from '@/lib/payments';
+import { simulatedPayments } from '@/lib/payments';
 import { allowCode, TOO_MANY_CODES } from '@/lib/throttle';
 import { currentUser, venueBySlug } from '@/lib/venue';
 
@@ -24,9 +24,7 @@ export async function pay(slug: string, paymentId: string, outcome: 'ok' | 'reje
   const choice = { code: order.code, useCredit: order.useCredit, userId: user?.id, addons: order.addons };
   let next = `/v/${slug}/pay/${paymentId}`;
   try {
-    const checkout = stripeKey() ? await startCheckout(venue, paymentId, choice, order.expected, new Date(), t.locale) : null;
-    if (checkout) next = checkout;
-    else await confirmationMails(venue, await settle(venue, paymentId, new Date(), choice, order.expected));
+    next = (await payOnSite(venue, paymentId, choice, order.expected, new Date(), t.locale)) ?? next;
   } catch (error) {
     if (error instanceof BookingError) return { error: t(error.english, error.vars) };
     if (!stripeKey()) throw error;

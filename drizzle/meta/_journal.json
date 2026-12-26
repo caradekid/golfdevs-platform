@@ -344,6 +344,20 @@
       "when": 1798275861669,
       "tag": "0048_integraciones_permiso",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798279622345,
+      "tag": "0049_olvidos_stripe",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798279622770,
+      "tag": "0050_olvidos_stripe_permiso",
+      "breakpoints": true
     }
   ]
 }

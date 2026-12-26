@@ -6,7 +6,7 @@ import type { Locale } from './i18n';
 export async function sendMail(to: string, subject: string, content: Mail | string, locale: Locale = 'en') {
   // A plain string (error alerts) gets the same design, with the subject as its title
   const mail = typeof content === 'string' ? { title: subject, text: content.split('\n') } : content;
-  const body = typeof content === 'string' ? content : mailText(content);
+  const body = typeof content === 'string' ? content : mailText(content, locale);
   if (!hasMail()) {
     if (process.env.NODE_ENV === 'production') throw new Error('Email sending is not configured');
     console.log(`\n--- Email to ${to} ---\n${subject}\n${body}\n---\n`);

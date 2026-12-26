@@ -3,6 +3,7 @@ import type { Instrumentation } from 'next';
 /** Runs when the server starts: better not to start than to start misconfigured. */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NODE_ENV !== 'production') return;
+  (await import('./lib/logs')).scrubLogs();
   const { startupProblems } = await import('./lib/startup');
   const problems = await startupProblems();
   if (problems.length) throw new Error(`Incomplete configuration:\n- ${problems.join('\n- ')}`);

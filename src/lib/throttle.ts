@@ -21,3 +21,12 @@ export function allow(key: string, max: number, now = new Date()) {
 /** Each venue picks its discount codes and they can be guessed: each visitor gets limited tries. */
 export const allowCode = (headers: Headers) => allow(`code:${headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local'}`, 30);
 export const TOO_MANY_CODES = 'Too many code attempts: wait a few minutes';
+
+/**
+ * Sign-in links. The visitor is counted first, then the visitor for that address: asking from one place cannot lock
+ * the owner of an address out. The wider limit per address still stops a flood from many places.
+ */
+export async function allowSignInLink(email: string, ip: string | undefined, now = new Date()) {
+  const from = ip || 'local';
+  return (await allow(`ip:${from}`, 30, now)) && (await allow(`email:${email}:${from}`, 5, now)) && (await allow(`email:${email}`, 20, now));
+}
