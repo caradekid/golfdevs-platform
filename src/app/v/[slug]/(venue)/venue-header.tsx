@@ -32,15 +32,15 @@ export default async function VenueHeader({ venue }: { venue: Venue }) {
         {photo
           // Served by this site and already resized
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={`/v/${venue.slug}/photo?v=${photo.updatedAt.getTime()}`} alt="" className="h-28 w-full rounded-2xl object-cover sm:h-48" />
-          : <div aria-hidden className="h-16 w-full rounded-2xl bg-accent sm:h-32" />}
+          ? <img src={`/v/${venue.slug}/photo?v=${photo.updatedAt.getTime()}`} alt="" className="h-24 w-full rounded-2xl object-cover sm:h-40" />
+          : <div aria-hidden className="h-16 w-full rounded-2xl bg-accent sm:h-28" />}
         <Link href="/" aria-label={t('Other venues')} className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full border bg-background text-foreground no-underline transition-shadow hover:shadow-md">
           <ChevronLeft aria-hidden className="size-5" />
         </Link>
         <div className="absolute top-3 right-3"><VenueAccount slug={venue.slug} /></div>
       </div>
       <div className="mt-3 flex items-center gap-3 sm:mt-4">
-        <VenueAvatar slug={venue.slug} name={venue.name} logo={logo?.updatedAt} />
+        <VenueAvatar slug={venue.slug} name={venue.name} logo={logo?.updatedAt} className="size-12 sm:size-14" />
         <div className="min-w-0">
           <h1 className="m-0 text-xl leading-tight font-semibold sm:text-3xl">{venue.name}</h1>
           <p className="m-0 mt-0.5 text-sm text-muted-foreground">
@@ -49,7 +49,7 @@ export default async function VenueHeader({ venue }: { venue: Venue }) {
         </div>
       </div>
       {/* Address and details on one line, so the hours to book stay in view */}
-      <div className="mt-2 flex flex-wrap items-start gap-x-6 text-sm">
+      <div className="mt-1 flex flex-wrap items-start gap-x-6 text-sm">
       {venue.address && (
         <p className="m-0">
           <a className="inline-flex min-h-10 items-center gap-1" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.address)}`} target="_blank" rel="noreferrer">

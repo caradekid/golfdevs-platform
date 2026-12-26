@@ -212,7 +212,7 @@ export function markPaid(v: Venue, actorId: string, bookingId: string, now = new
     if (!done) throw new BookingError('That booking has no pending charge');
     await tx.update(booking).set({ status: 'confirmed', holdExpiresAt: null })
       .where(and(eq(booking.id, bookingId), eq(booking.status, 'pending')));
-    await log(tx, v, actorId, 'Collected at the venue', `${euros(done.amountCents)}${fromCredit ? `, ${euros(fromCredit)} from credit` : ''}`);
+    await log(tx, v, actorId, 'Collected at the venue', [done.amountCents ? euros(done.amountCents) : '', fromCredit ? `${euros(fromCredit)} from credit` : ''].filter(Boolean).join(', '));
   });
 }
 

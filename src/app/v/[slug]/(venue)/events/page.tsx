@@ -25,7 +25,7 @@ export default async function Events({ params }: { params: Promise<{ slug: strin
         header={<>
           <strong className="block">{e.name}</strong>
           <span className="block text-sm text-muted-foreground">{eventWhen(e, t)}</span>
-          <span className="flex flex-wrap gap-x-3 text-sm">
+          <span className="flex flex-col text-sm">
             <span>{e.perSignup === 2 ? t('{price} per pair', { price }) : price}</span>
             {e.membersOnly && <span>{t('subscribers only')}</span>}
             {/* Places only matter when few are left */}

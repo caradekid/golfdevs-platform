@@ -4,6 +4,7 @@ Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for so
 
 ## 0.8.0
 
+- Design: a lower venue header, no €0.00 boxes, one fact per line, and the same wording for every "Add" link.
 - At venues that take payment there: players sign up to paid events and the team collects them at the till; packs are bought at the desk.
 - When collecting a booking, the team can use the player’s credit.
 - Fixed: the calendar had lost "Mark as paid at venue" at those venues.

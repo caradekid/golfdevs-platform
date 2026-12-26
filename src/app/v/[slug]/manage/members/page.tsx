@@ -76,7 +76,7 @@ export default async function Members({ params, searchParams }: Props) {
         </Panel>
 
         {role === 'owner' && (
-          <Panel title={t('Plans')} action={<Link href={`${base}?plan=new`} scroll={false}>{t('+ Add plan')}</Link>}>
+          <Panel title={t('Plans')} action={<Link href={`${base}?plan=new`} scroll={false}>{t('Add plan')}</Link>}>
             {data.plans.filter((p) => p.active).map((p) => (
               <Line key={p.id} href={`${base}?plan=${p.id}`} title={p.name} sub={t('{price} a month', { price: euros(p.priceCents, t.locale) })} />
             ))}
@@ -149,7 +149,7 @@ export default async function Members({ params, searchParams }: Props) {
       )}
 
       {role === 'owner' && query.plan === 'new' && (
-        <Sheet t={t} close={base} title={t('+ Add plan')}>
+        <Sheet t={t} close={base} title={t('Add plan')}>
           <ActionForm slug={slug} op="addPlan" submit={t('Create plan')} className="stack">
             {planFields()}
           </ActionForm>

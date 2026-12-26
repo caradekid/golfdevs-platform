@@ -63,12 +63,14 @@ export default async function Till({ params, searchParams }: Props) {
       </PageHead>
 
       <div className="stats">
-        <Stat label={t('Collected')} value={euros(total(paid), t.locale)} note={split.map((s) => `${s.label} ${euros(s.cents, t.locale)}`).join(', ')} />
-        <Stat
-          label={t('To collect')} value={euros(total(due), t.locale)}
-          note={earlierCents > 0 && t('{amount} unpaid from earlier days', { amount: euros(earlierCents, t.locale) })}
-          href={earlierCents > 0 ? `/v/${slug}/manage/clients?show=owing` : undefined}
-        />
+        <Stat label={t('Collected')} value={euros(total(paid), t.locale)} note={split.length > 0 && split.map((s) => <span key={s.label} className="block">{s.label} {euros(s.cents, t.locale)}</span>)} />
+        {(due.length > 0 || earlierCents > 0) && (
+          <Stat
+            label={t('To collect')} value={euros(total(due), t.locale)}
+            note={earlierCents > 0 && t('{amount} unpaid from earlier days', { amount: euros(earlierCents, t.locale) })}
+            href={earlierCents > 0 ? `/v/${slug}/manage/clients?show=owing` : undefined}
+          />
+        )}
       </div>
 
       <div className="flex flex-col gap-4">
