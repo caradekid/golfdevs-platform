@@ -78,3 +78,12 @@ test('the team books someone who phones and takes their money', async ({ page })
   // Someone who never typed a name still shows in the calendar
   await expect(page.getByRole('link', { name: new RegExp(player) })).toBeVisible();
 });
+
+test('the history reads in the team’s language', async ({ page, context }) => {
+  await signIn(page, boss);
+  await context.addCookies([{ name: 'locale', value: 'es', url: page.url() }]);
+  await page.goto(`/v/${slug}/manage/history`);
+  await expect(page.getByText('Reserva creada').first()).toBeVisible();
+  await expect(page.getByText('Cobrado en el local').first()).toBeVisible();
+  await expect(page.getByText(/Booking created|Collected at the venue/)).toHaveCount(0);
+});

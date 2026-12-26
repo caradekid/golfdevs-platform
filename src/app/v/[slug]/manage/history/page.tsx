@@ -1,5 +1,6 @@
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
+import { historyEntry } from '@/lib/history';
 import { history } from '@/lib/staff';
 import { person } from '@/lib/time';
 import { staffContext } from '../context';
@@ -24,15 +25,18 @@ export default async function History({ params }: { params: Promise<{ slug: stri
       <div className="flex flex-col gap-4">
         {[...days].map(([day, list]) => (
           <Panel key={day} title={day[0].toUpperCase() + day.slice(1)}>
-            {list.map((r) => (
-              <div key={r.id} className="line !items-start">
-                <small className="w-11 flex-none pt-0.5 tabular-nums">{format(r.at, { hour: '2-digit', minute: '2-digit' })}</small>
-                <span className="min-w-0 flex-1 md:flex md:justify-between md:gap-4">
-                  <span className="block min-w-0"><strong>{r.action}</strong>{r.detail && <span className="block">{r.detail.replace(/[\w-]+@no-email\.invalid/g, t('No email'))}</span>}</span>
-                  <small className="md:text-right">{t(person(r.actor))}{r.via && `, ${t('via {name}', { name: r.via })}`}</small>
-                </span>
-              </div>
-            ))}
+            {list.map(({ action, detail, ...r }) => {
+              const entry = historyEntry(action, detail, t);
+              return (
+                <div key={r.id} className="line !items-start">
+                  <small className="w-11 flex-none pt-0.5 tabular-nums">{format(r.at, { hour: '2-digit', minute: '2-digit' })}</small>
+                  <span className="min-w-0 flex-1 md:flex md:justify-between md:gap-4">
+                    <span className="block min-w-0"><strong>{entry.action}</strong>{entry.detail && <span className="block">{entry.detail}</span>}</span>
+                    <small className="md:text-right">{t(person(r.actor))}{r.via && `, ${t('via {name}', { name: r.via })}`}</small>
+                  </span>
+                </div>
+              );
+            })}
           </Panel>
         ))}
       </div>

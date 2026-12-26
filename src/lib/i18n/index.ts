@@ -2,6 +2,7 @@
 import { account } from './messages/account';
 import { emails } from './messages/emails';
 import { errors } from './messages/errors';
+import { history } from './messages/history';
 import { manage } from './messages/manage';
 import { player } from './messages/player';
 
@@ -12,7 +13,7 @@ export const COOKIE = 'locale';
 
 /** English → [Spanish, Catalan, Galician]. */
 export type Messages = Record<string, readonly [es: string, ca: string, gl: string]>;
-export const MESSAGES: Messages = { ...account, ...player, ...manage, ...errors, ...emails };
+export const MESSAGES: Messages = { ...account, ...player, ...manage, ...errors, ...emails, ...history };
 
 /** For dates and money. */
 export const INTL: Record<Locale, string> = { en: 'en-GB', es: 'es-ES', ca: 'ca-ES', gl: 'gl-ES' };

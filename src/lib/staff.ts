@@ -5,6 +5,7 @@ import { addon, auditLog, booking, bookingItem, closure, credit, creditPack, dis
 import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, cancelIn, carry, insert, locked, release, type Request, type Venue, type Tender } from './bookings';
 import { giveBack, spendOnCharge, spentOn, takeFor, activate } from './credit';
+import type { Action } from './history';
 import { addDays, euros, zonedToUtc, weekdayOf, NO_EMAIL } from './time';
 
 export type Role = 'owner' | 'staff';
@@ -29,7 +30,7 @@ export function as<T>(v: Venue, actorId: string, roles: Role[], work: (tx: Tx) =
 export const team: Role[] = ['owner', 'staff'];
 export const owner: Role[] = ['owner'];
 export const requireOwner = (v: Venue, actorId: string) => as(v, actorId, owner, async () => {});
-export const log = (tx: Tx, v: Venue, actorId: string, action: string, detail: string) =>
+export const log = (tx: Tx, v: Venue, actorId: string, action: Action, detail: string) =>
   tx.insert(auditLog).values({ venueId: v.id, actorId, action, detail });
 
 export const emailOf = (raw: string) => {
@@ -466,7 +467,7 @@ export function setOffer(v: Venue, actorId: string, kind: 'pack' | 'code' | 'add
   return as(v, actorId, owner, async (tx) => {
     const table = kind === 'pack' ? creditPack : kind === 'code' ? discountCode : addon;
     await tx.update(table).set({ active }).where(eq(table.id, id));
-    await log(tx, v, actorId, { pack: 'Pack changed', code: 'Code changed', addon: 'Extra changed' }[kind], active ? 'enabled' : 'disabled');
+    await log(tx, v, actorId, ({ pack: 'Pack changed', code: 'Code changed', addon: 'Extra changed' } as const)[kind], active ? 'enabled' : 'disabled');
   });
 }
 
@@ -496,6 +497,6 @@ export function savePicture(v: Venue, actorId: string, kind: 'photo' | 'logo', d
     if (data !== null && (!data.startsWith('/9j/') || data.length > 900_000 || !/^[A-Za-z0-9+/=]+$/.test(data))) throw new BookingError('That photo cannot be used: try another one');
     if (data === null) await tx.delete(table).where(eq(table.venueId, v.id));
     else await tx.insert(table).values({ venueId: v.id, data }).onConflictDoUpdate({ target: table.venueId, set: { data, updatedAt: new Date() } });
-    await log(tx, v, actorId, `${kind === 'logo' ? 'Logo' : 'Photo'} ${data === null ? 'removed' : 'changed'}`, '');
+    await log(tx, v, actorId, `${kind === 'logo' ? 'Logo' : 'Photo'} ${data === null ? 'removed' : 'changed'}` as const, '');
   });
 }
