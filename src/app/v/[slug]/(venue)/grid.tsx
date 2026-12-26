@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, BellRing, Loader2, Minus, Plus } from 'lucide-react';
+import { Bell, BellRing, Check, Loader2, Minus, Plus } from 'lucide-react';
 import { useT } from '@/lib/i18n/client';
 import { leave } from '@/lib/motion';
 import Link from 'next/link';
@@ -59,6 +59,10 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
     .map((s, i) => ({ m: s.startMin, i }))
     .filter(({ i }) => resources.some((r) => slots[r.id][i].state !== 'past'));
   const fits = resources.length <= 6;
+  // When every free slot costs the same, the price is said once and the slots stay clean
+  const free = resources.flatMap((r) => slots[r.id].filter((s) => s.state === 'free').map((s) => ({ s, r })));
+  const onePrice = free.length > 0 && free.every(({ s, r }) => s.cents === free[0].s.cents && !s.rule?.durations && !s.rule?.groups && r.priceMode !== 'per_player')
+    ? free[0].s.cents : undefined;
   const corner = 'sticky left-0 bg-background pr-1 text-left';
   // Under the name, only what affects the choice: capacity if it differs, and how it is charged
   const sameSize = resources.every((r) => r.capacity === resources[0].capacity);
@@ -79,15 +83,16 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
 
   return (
     <>
+      {onePrice !== undefined && <p className="m-0 mb-1 text-sm">{t('{price} per {minutes} min', { price: euros(onePrice, t.locale), minutes: slotMinutes })}</p>}
       {/* On mobile part of the next column peeks in and fades: there is more to the right */}
       {/* A wide screen scrolls the whole page; otherwise the table scrolls on its own */}
-      <div className={cn('fade-in -mx-1.5 max-h-dvh snap-x snap-proximity scroll-pl-16 overflow-auto [mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] md:[mask-image:none]', fits && 'md:max-h-none md:overflow-visible')}>
-        <table className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1" style={{ minWidth: 56 + resources.length * 96 }}>
+      <div className={cn('fade-in -mx-1.5 max-h-dvh snap-x snap-proximity scroll-pl-16 overflow-auto [mask-image:linear-gradient(90deg,#000_calc(100%-24px),transparent)] md:[mask-image:none]', resources.length <= 4 && '[mask-image:none]', fits && 'md:max-h-none md:overflow-visible')}>
+        <table className="w-full table-fixed border-separate border-spacing-x-1.5 border-spacing-y-1" style={{ minWidth: 48 + resources.length * 72 }}>
           <thead>
             <tr>
               <th className={cn(corner, 'top-0 z-30 w-12', fits && 'md:top-[45px]')}><span className="sr-only">{t('Time')}</span></th>
               {resources.map((r) => (
-                <th key={r.id} scope="col" className={cn('sticky top-0 z-20 snap-start border-b bg-background py-3 text-center text-sm font-semibold', fits && 'md:top-[45px]')}>
+                <th key={r.id} scope="col" className={cn('sticky top-0 z-20 snap-start border-b bg-background py-3 text-center text-xs font-semibold sm:text-sm', fits && 'md:top-[45px]')}>
                   {r.name}
                   {note(r) && <span className="block text-xs font-normal text-muted-foreground">{note(r)}</span>}
                 </th>
@@ -111,7 +116,7 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
                       <button
                         type="button"
                         data-slot="slot"
-                        className={cn('h-12 w-full scroll-mt-20 scroll-ml-16 rounded-xl border text-sm tabular-nums transition-colors enabled:cursor-pointer', CELL[slot.state], wait && 'border-border hover:border-foreground aria-pressed:border-primary')}
+                        className={cn('h-12 w-full scroll-mt-20 scroll-ml-16 rounded-xl border text-sm tabular-nums transition-colors enabled:cursor-pointer', CELL[slot.state], slot.state === 'free' && onePrice !== undefined && 'border-primary/40', wait && 'border-border hover:border-foreground aria-pressed:border-primary')}
                         disabled={slot.state !== 'free' && !wait}
                         aria-pressed={wait ? full === m : sel.id === r.id && starts.includes(m)}
                         aria-label={`${r.name}, ${hhmm(m)}, ${slot.state === 'past' ? t('past') : onList ? t('On the list') : wait ? t('Booked, join the waiting list') : label}`}
@@ -121,7 +126,7 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
                           e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                         }}
                       >
-                        {wait ? <span className="inline-flex items-center gap-1">{onList ? <BellRing aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}{onList ? t('On the list') : label}</span> : label}
+                        {slot.state === 'free' && onePrice !== undefined ? (sel.id === r.id && starts.includes(m) && <Check aria-hidden className="mx-auto size-4" />) : wait ? <span className="inline-flex items-center gap-1">{onList ? <BellRing aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}{onList ? t('On the list') : label}</span> : label}
                       </button>
                     </td>
                   );

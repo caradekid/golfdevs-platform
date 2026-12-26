@@ -32,17 +32,17 @@ export default async function VenueHeader({ venue }: { venue: Venue }) {
         {photo
           // Served by this site and already resized
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={`/v/${venue.slug}/photo?v=${photo.updatedAt.getTime()}`} alt="" className="h-36 w-full rounded-2xl object-cover sm:h-48" />
-          : <div aria-hidden className="h-24 w-full rounded-2xl bg-accent sm:h-32" />}
+          ? <img src={`/v/${venue.slug}/photo?v=${photo.updatedAt.getTime()}`} alt="" className="h-28 w-full rounded-2xl object-cover sm:h-48" />
+          : <div aria-hidden className="h-16 w-full rounded-2xl bg-accent sm:h-32" />}
         <Link href="/" aria-label={t('Other venues')} className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full border bg-background text-foreground no-underline transition-shadow hover:shadow-md">
           <ChevronLeft aria-hidden className="size-5" />
         </Link>
         <div className="absolute top-3 right-3"><VenueAccount slug={venue.slug} /></div>
       </div>
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-3 flex items-center gap-3 sm:mt-4">
         <VenueAvatar slug={venue.slug} name={venue.name} logo={logo?.updatedAt} />
         <div className="min-w-0">
-          <h1 className="m-0 text-2xl leading-tight font-semibold sm:text-3xl">{venue.name}</h1>
+          <h1 className="m-0 text-xl leading-tight font-semibold sm:text-3xl">{venue.name}</h1>
           <p className="m-0 mt-0.5 text-sm text-muted-foreground">
             {open ? t('Today {from}–{to}', { from: clock(open.opensMin), to: clock(open.closesMin) }) : t('Closed today')}
           </p>

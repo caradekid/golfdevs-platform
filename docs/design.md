@@ -73,7 +73,9 @@ Follow these rules in every change to what people see. When a rule and a screen 
 
 - A low header (photo, round logo, name, today's hours, then address and folded "About the club" on one line) and tabs stay on every section.
 - Everything lines up in one column, `max-w-5xl`. Cards sit in a grid inside it.
-- The day strip shows occupancy as a line per day; the chosen day is summed up in words under it.
+- The day strip shows occupancy as a line per day; the chosen day is summed up in words under it, without counting slots.
+- When every free slot of the day costs the same, the price is said once above the grid and the free slots are blank.
+- On a phone the header is low and up to four simulators fit without scrolling sideways.
 - A card's whole top opens its details (`components/card.tsx`). A paid fee says nothing.
 
 ## Management

@@ -33,7 +33,7 @@ export default async function Credit({ params, searchParams }: Props) {
 
       {/* Credit only shows when there is some */}
       {balance > 0 && (
-        <article className="mb-4 max-w-xl rounded-2xl border px-4">
+        <article className="mb-4 rounded-2xl border px-4">
           <div className="py-4 leading-snug">
             <span className="block text-2xl font-semibold">{euros(balance, t.locale)}</span>
             <span className="text-sm text-muted-foreground">{t('Your credit')}</span>
@@ -65,7 +65,7 @@ export default async function Credit({ params, searchParams }: Props) {
 
       </div>
       {user && (
-        <div className="mt-6 max-w-xl border-b">
+        <div className="mt-6 border-b">
           <More label={t('Gift credit')}>
             <Form slug={slug} op="gift" submit={t('Buy gift card')}>
               <label>{t('Amount (€)')} <input type="number" name="euros" min={GIFT_MIN / 100} max={GIFT_MAX / 100} defaultValue={50} required className="h-11 w-24" /></label>
@@ -73,7 +73,7 @@ export default async function Credit({ params, searchParams }: Props) {
             {gifts.map((g) => (
               <p key={g.id} className="m-0">
                 <strong className="mr-3">{g.code}</strong>{euros(g.valueCents, t.locale)}<br />
-                <span className="text-muted-foreground">{g.ownerId ? t('Redeemed') : t('Not redeemed · expires {date}', { date: day(g.expiresAt!) })}</span>
+                <span className="text-muted-foreground">{g.ownerId ? t('Redeemed') : t('Not redeemed, expires {date}', { date: day(g.expiresAt!) })}</span>
               </p>
             ))}
           </More>
