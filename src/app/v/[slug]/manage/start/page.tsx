@@ -1,5 +1,6 @@
 import { Check, ChevronRight, Circle } from 'lucide-react';
 import Link from 'next/link';
+import { toDataURL } from 'qrcode';
 import { getT } from '@/lib/i18n/server';
 import { venueUrl } from '@/lib/notify';
 import { setupSteps } from '@/lib/setup';
@@ -22,6 +23,8 @@ export default async function Start({ params }: { params: Promise<{ slug: string
     booking: [t('Make a test booking'), base],
   } as const;
   const url = venueUrl(venue);
+  // Big enough to print for the counter
+  const qr = await toDataURL(url, { width: 1024, margin: 2 });
   const snippet = `<a href="${url}">${t('Book')}</a>`;
   return (
     <div className="column">
@@ -43,6 +46,12 @@ export default async function Start({ params }: { params: Promise<{ slug: string
             <p className="m-0">{t('Send it to your players, or add it as the booking link in your Google Business profile.')}</p>
             <code className="block w-full rounded-xl bg-muted px-4 py-3 text-sm break-all select-all">{url}</code>
             <Copy text={url} label={t('Copy link')} />
+            <div className="flex items-center gap-4">
+              {/* Drawn on the server, nothing to load */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={qr} alt={t('QR code of the booking link')} width={128} height={128} />
+              <a className="btn" href={qr} download={`${slug}-qr.png`}>{t('Download QR')}</a>
+            </div>
           </div>
         </Panel>
         <Panel title={t('Button for your website')}>

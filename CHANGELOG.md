@@ -5,7 +5,7 @@ Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for so
 ## 0.4.0
 
 - Each venue writes its business details, which players see under "Legal details".
-- A "Set up" list for a new venue, and its booking link with a button to paste into its website.
+- A "Set up" list for a new venue, and its booking link with a QR code and a button to paste into its website.
 - Owners import their clients by pasting rows from a spreadsheet.
 
 ## 0.3.0

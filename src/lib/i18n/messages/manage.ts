@@ -408,4 +408,6 @@ export const manage: Messages = {
   'Lines without a valid email: {count}': ['Líneas sin un correo válido: {count}', 'Línies sense un correu vàlid: {count}', 'Liñas sen un correo válido: {count}'],
   'There is no line with a valid email': ['No hay ninguna línea con un correo válido', 'No hi ha cap línia amb un correu vàlid', 'Non hai ningunha liña cun correo válido'],
   'Import up to {count} at a time': ['Importa hasta {count} de una vez', 'Importa fins a {count} d’un cop', 'Importa ata {count} dunha vez'],
+  'QR code of the booking link': ['Código QR del enlace de reservas', 'Codi QR de l’enllaç de reserves', 'Código QR da ligazón de reservas'],
+  'Download QR': ['Descargar QR', 'Descarregar el QR', 'Descargar o QR'],
 };
