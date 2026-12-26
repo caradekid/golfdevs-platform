@@ -18,14 +18,17 @@ export type Mail = {
 
 const lines = (mail: Mail) => (mail.text ?? []).filter((t): t is string => !!t);
 
+const privacyUrl = () => process.env.BETTER_AUTH_URL && `${process.env.BETTER_AUTH_URL}/privacy`;
+
 /** The plain-text version, for apps that show no design (and for the local console). */
-export const mailText = (mail: Mail) => [
+export const mailText = (mail: Mail, locale: Locale = 'en') => [
   mail.title,
   lines(mail).join('\n'),
   mail.rows?.map((r) => `${r.label}: ${r.value}${r.link ? `\n${r.link.label}: ${r.link.url}` : ''}`).join('\n'),
   mail.button && `${mail.button.label}: ${mail.button.url}`,
   mail.links?.map((l) => `${l.label}: ${l.url}`).join('\n'),
   mail.note,
+  privacyUrl() && `${translator(locale)('Privacy')}: ${privacyUrl()}`,
 ].filter(Boolean).join('\n\n');
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -68,7 +71,7 @@ ${(mail.links ?? []).map((l) => p(a(l.url, l.label, blue), 'margin:14px 0 0;font
 ${mail.note ? p(esc(mail.note), `margin:16px 0 0;font-size:13px;color:${grey}`) : ''}
 ${mail.button ? p(`${esc(t('Button not working?'))} ${a(mail.button.url, t('Open the link'), grey)}.`, `margin:16px 0 0;padding-top:16px;border-top:1px solid ${line};font-size:12px;color:${grey}`) : ''}
 </td></tr>
-<tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:${grey}">${esc(mail.venue ? t('Sent by {venue} · Bookings by golfdevs', { venue: mail.venue }) : t('golfdevs · Indoor golf bookings'))}</td></tr>
+<tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.5;color:${grey}">${esc(mail.venue ? t('Sent by {venue} · Bookings by golfdevs', { venue: mail.venue }) : t('golfdevs · Indoor golf bookings'))}${privacyUrl() ? ` · ${a(privacyUrl()!, t('Privacy'), grey)}` : ''}</td></tr>
 </table>
 </td></tr></table>
 </body></html>`;

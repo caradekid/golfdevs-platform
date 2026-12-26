@@ -2,6 +2,12 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.2.1
+
+- Security and privacy fixes: payment checks, sign-in limits, what a payment link shows, fewer personal details in logs.
+- Expired sessions and links are deleted each day; the data download is more complete.
+- Emails link to the privacy notice, which now lists all providers and cookies.
+
 ## 0.2.0
 
 - Terms of use at `/terms` and an updated privacy notice, both drafts awaiting a professional review.

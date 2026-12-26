@@ -60,7 +60,7 @@ export default async function Pay({ params, searchParams }: Props) {
       {payment.status === 'paid' && (
         <p className="m-0 mb-4 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground" role="status">
           {booking ? t('Paid. Your booking is confirmed.') : event ? t('Paid. You’re in.') : feePlan ? t('Paid. You’re now subscribed.')
-            : credit?.kind === 'gift' ? <>{t('Paid. Gift code:')} <strong>{credit.code}</strong></> : t('Paid. Your credit is ready.')}
+            : credit?.kind === 'gift' ? (user?.id === credit.buyerId ? <>{t('Paid. Gift code:')} <strong>{credit.code}</strong></> : t('Paid. The gift code is in the buyer’s email.')) : t('Paid. Your credit is ready.')}
         </p>
       )}
       {back?.result === 'refunded' && back.paymentId === id && (

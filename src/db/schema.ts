@@ -338,6 +338,13 @@ export const stripeCustomer = pgTable('stripe_customer', {
   customer: text('customer').notNull(),
 }, (t) => [unique('stripe_customer_once').on(t.venueId, t.userId)]);
 
+// Stripe customers of deleted accounts that Stripe could not forget yet: no link to the person, only what to delete
+export const stripeLeftover = pgTable('stripe_leftover', {
+  customer: text('customer').primaryKey(),
+  account: text('account'),
+  createdAt: createdAt(),
+});
+
 // Extras that can be added to a booking at payment (clubs, balls…). No stock tracking
 export const addon = pgTable('addon', {
   id: uuid('id').primaryKey().defaultRandom(),

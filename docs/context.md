@@ -69,6 +69,6 @@ Running locally: [README](../README.md).
 
 **Later**
 - Own brand and address per venue; a platform dashboard.
-- Scheduled data clean-up. Two-step verification or passkeys for the team, and an external security review.
+- Retention periods for bookings and accounts (only expired sessions and links are deleted). Two-step verification or passkeys for the team, and an external security review.
 - Log what each assistant queries.
 - Browser failures (as opposed to server ones) raise no alert.

@@ -10,6 +10,7 @@ import { alert } from './alerts';
 import { BookingError, type Venue } from './bookings';
 import type { Choice } from './credit';
 import { customerFor } from './customers';
+import { stripeKey } from './env';
 import { bookingActions, bookingRows, notifyTeam, safeMail, venueUrl } from './notify';
 import type { Locale, T } from './i18n';
 import { paymentDetail, settle } from './payments';
@@ -61,7 +62,8 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
   const back = `${process.env.BETTER_AUTH_URL}/v/${v.slug}/pay/${paymentId}`;
   // Anyone with the link can pay, so saved cards are only offered to their owner, signed in
   const [owner] = await db.select({ id: users.id }).from(users).where(eq(users.email, found.email));
-  const customer = owner && owner.id === choice.userId
+  const isOwner = !!owner && owner.id === choice.userId;
+  const customer = isOwner
     // If Stripe refuses it, paying still works, without a saved card
     ? await customerFor(v, owner.id, found.email, account).catch((error) => { console.error('stripe customer', error); return undefined; })
     : undefined;
@@ -77,7 +79,7 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
     ...(customer
       // "Save my card" is the player's choice; a saved one can be removed on the same page
       ? { customer, saved_payment_method_options: { payment_method_save: 'enabled', payment_method_remove: 'enabled' } }
-      : { customer_email: found.email }),
+      : isOwner ? { customer_email: found.email } : {}),
     // What was chosen at payment; everything is recalculated on confirmation
     metadata: {
       venue: v.slug, payment: paymentId, code: choice.code, user: choice.userId,
@@ -86,6 +88,17 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
   }, { account });
   await withVenue(v.id, (tx) => tx.update(payment).set({ stripeSession: session.id, stripeAccount: account }).where(eq(payment.id, paymentId)));
   return session.url;
+}
+
+/**
+ * The player presses Pay. Returns Stripe's page to go to, or null once it has been settled here.
+ * With Stripe connected, only what costs nothing is settled without it, whatever the browser says it expects.
+ */
+export async function payOnSite(v: Venue, paymentId: string, choice: Choice, expected: number | undefined, now = new Date(), language: Locale = 'en') {
+  const checkout = stripeKey() ? await startCheckout(v, paymentId, choice, expected, now, language) : null;
+  if (checkout) return checkout;
+  await confirmationMails(v, await settle(v, paymentId, now, choice, stripeKey() ? 0 : expected));
+  return null;
 }
 
 /** The charge behind an invoice, needed to refund it. */
