@@ -127,7 +127,11 @@ button:disabled { cursor:default; }
 .head h1 { margin:0; }
 .head-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .stepper { display:flex; align-items:center; gap:4px; }
-.stepper strong { min-width:11rem; text-align:center; font-size:15px; white-space:nowrap; }
+.stepper strong { min-width:8rem; text-align:center; font-size:15px; white-space:nowrap; }
+@media (min-width:768px) { .stepper strong { min-width:11rem; } }
+/* In management every control in a header has the shape and height of a button */
+.manage .step { width:40px; height:40px; border-radius:12px; }
+.manage .chips label { border-radius:12px; }
 .btn-primary, .btn-primary:hover { background:var(--primary) !important; border-color:var(--primary) !important; color:var(--primary-foreground) !important; }
 .btn-primary:hover { opacity:.9; }
 .panel { min-width:0; border:1px solid var(--border); border-radius:16px; padding:20px; }

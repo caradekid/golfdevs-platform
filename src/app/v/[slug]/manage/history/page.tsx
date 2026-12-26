@@ -18,7 +18,7 @@ export default async function History({ params }: { params: Promise<{ slug: stri
     days.set(day, [...(days.get(day) ?? []), r]);
   }
   return (
-    <div className="column">
+    <>
       <PageHead title={t('History')} />
       {rows.length === 0 && <p>{t('No activity yet.')}</p>}
       <div className="flex flex-col gap-4">
@@ -27,15 +27,15 @@ export default async function History({ params }: { params: Promise<{ slug: stri
             {list.map((r) => (
               <div key={r.id} className="line !items-start">
                 <small className="w-11 flex-none pt-0.5 tabular-nums">{format(r.at, { hour: '2-digit', minute: '2-digit' })}</small>
-                <span className="min-w-0 flex-1">
-                  <strong>{r.action}</strong>{r.detail && <span className="block">{r.detail}</span>}
-                  <small>{t(person(r.actor))}{r.via && `, ${t('via {name}', { name: r.via })}`}</small>
+                <span className="min-w-0 flex-1 md:flex md:justify-between md:gap-4">
+                  <span className="block min-w-0"><strong>{r.action}</strong>{r.detail && <span className="block">{r.detail}</span>}</span>
+                  <small className="md:text-right">{t(person(r.actor))}{r.via && `, ${t('via {name}', { name: r.via })}`}</small>
                 </span>
               </div>
             ))}
           </Panel>
         ))}
       </div>
-    </div>
+    </>
   );
 }

@@ -23,7 +23,7 @@ export default async function Approvals({ params }: { params: Promise<{ slug: st
     d.day && `${dayLabel(d.day, { weekday: 'long', day: 'numeric', month: 'long' }, t.locale)}${d.reason ? `, ${d.reason}` : ''}`,
   ].filter(Boolean) as string[];
   return (
-    <div className="column">
+    <>
       <PageHead title={t('Approvals')} />
       {rows.length === 0 && <p>{t('Nothing is waiting for approval.')}</p>}
       {rows.length > 0 && (
@@ -43,6 +43,6 @@ export default async function Approvals({ params }: { params: Promise<{ slug: st
           ))}
         </Panel>
       )}
-    </div>
+    </>
   );
 }

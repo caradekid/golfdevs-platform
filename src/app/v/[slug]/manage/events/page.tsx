@@ -52,7 +52,7 @@ export default async function Events({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHead title={t('Events, leagues and lessons')}>
+      <PageHead title={t('Events')}>
         {role === 'owner' && <Link className="btn btn-primary" href={`${base}?event=new`} scroll={false}>{t('Add event')}<Pending /></Link>}
       </PageHead>
 

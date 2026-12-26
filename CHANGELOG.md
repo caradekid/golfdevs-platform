@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.4.1
+
+- Management screens share one width and one header: the title matches the menu, and the main action is top right.
+- "Team" lists people and opens each one in a side panel; "Import clients" opens from the header.
+
 ## 0.4.0
 
 - Each venue writes its business details, which players see under "Legal details".

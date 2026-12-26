@@ -26,7 +26,7 @@ export default function List({ rows, filters, keep, total, selected }: { rows: R
         <input type="search" className="w-full md:w-80" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by name, email or mobile')} aria-label={t('Search by name, email or mobile')} />
         {filters.map((f) => (
           <Link key={f.href} href={f.href} aria-current={f.on ? 'page' : undefined} scroll={false}
-            className={`flex min-h-10 items-center rounded-full border px-4 text-sm no-underline ${f.on ? 'border-primary bg-accent text-accent-foreground' : 'border-input text-foreground hover:bg-muted'}`}>
+            className={`flex min-h-10 items-center rounded-xl border px-4 text-sm no-underline ${f.on ? 'border-primary bg-accent text-accent-foreground' : 'border-input text-foreground hover:bg-muted'}`}>
             {f.label}<Pending />
           </Link>
         ))}

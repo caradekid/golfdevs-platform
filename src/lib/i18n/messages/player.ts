@@ -131,7 +131,6 @@ export const player: Messages = {
   'Unpaid': ['Sin pagar', 'Sense pagar', 'Sen pagar'],
   'Pay now': ['Pagar ahora', 'Paga ara', 'Pagar agora'],
   'Extras: {list}': ['Extras: {list}', 'Extres: {list}', 'Extras: {list}'],
-  'Change': ['Cambiar', 'Canvia', 'Cambiar'],
   'Too late to cancel or change (deadline: {hours} h before).': ['Ya no puedes cancelar ni cambiar (el límite es {hours} h antes).', 'Ja no pots cancel·lar ni canviar (el límit és {hours} h abans).', 'Xa non podes cancelar nin cambiar (o límite é {hours} h antes).'],
   'Payment isn’t available yet': ['El pago aún no está disponible', 'El pagament encara no està disponible', 'O pagamento aínda non está dispoñible'],
   'Payment isn’t available yet.': ['El pago aún no está disponible.', 'El pagament encara no està disponible.', 'O pagamento aínda non está dispoñible.'],

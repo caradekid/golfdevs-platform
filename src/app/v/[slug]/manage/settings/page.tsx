@@ -38,7 +38,7 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
   return (
     <>
       <PageHead title={isOwner ? t('Settings') : t('Closures')} />
-      <div className={isOwner ? 'modules' : 'column'}>
+      <div className={isOwner ? 'modules' : undefined}>
       <section>
       <article className="panel mb-4">
       <h2 className="!mt-0">{t('Closures and holidays')}</h2>
