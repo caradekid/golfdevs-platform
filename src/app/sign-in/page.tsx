@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { getT } from '@/lib/i18n/server';
 import LanguageSelect from '@/components/language-select';
+import PasskeySignIn from './passkey';
 import Submit from './submit';
 
 // Only paths on this site: a link must not send people elsewhere after signing in
@@ -54,6 +55,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
             <input type="email" name="email" required autoFocus autoComplete="email" placeholder={t('Your email')} aria-label={t('Email')} className="h-12 w-full" />
             <Submit />
           </form>
+          <PasskeySignIn target={target} />
           <p className="mt-4 text-center text-sm"><Link href="/privacy" className="mr-4">{t('How we use your data')}</Link><Link href="/terms">{t('Terms of use')}</Link></p>
         </>
       )}

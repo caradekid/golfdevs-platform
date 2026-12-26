@@ -386,6 +386,20 @@
       "when": 1798281851381,
       "tag": "0054_datos_del_local_permiso",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798286889926,
+      "tag": "0055_claves_de_acceso",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798286890424,
+      "tag": "0056_claves_de_acceso_permiso",
+      "breakpoints": true
     }
   ]
 }

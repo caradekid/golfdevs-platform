@@ -7,7 +7,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Code and documents are in English. Screens and emails come in English, Spanish, Catalan and Galician: the browser's
   language unless the person picks another, English otherwise. The English sentence is the key (`src/lib/i18n/`); a test
   fails if a sentence has no translation. What venues write is not translated, nor are history entries, exports or alerts.
-  Catalan, Galician and the privacy text still need review by a native speaker.
+  Catalan, Galician and the privacy text still need review by a native speaker (the two languages have only had an AI pass).
 - One branch and one pull request per change. Each one that changes the app raises the version in `package.json` and adds
   its entry to [CHANGELOG.md](../CHANGELOG.md); merging publishes the release.
 
@@ -75,6 +75,6 @@ Running locally: [README](../README.md).
 
 **Later**
 - Own brand and address per venue; a platform dashboard.
-- Retention periods for bookings and accounts (only expired sessions and links are deleted). Two-step verification or passkeys for the team, and an external security review.
+- Retention periods for bookings and accounts (only expired sessions and links are deleted). Two-step verification for the team (passkeys are optional and the email link still works, so they do not replace it), and an external security review.
 - Log what each assistant queries.
 - Browser failures (as opposed to server ones) raise no alert.

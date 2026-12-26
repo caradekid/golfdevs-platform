@@ -1,10 +1,11 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { deleteAccount } from '@/lib/account';
 import { disconnect } from '@/lib/apps';
+import { auth } from '@/lib/auth';
 import { BookingError } from '@/lib/bookings';
 import { getT } from '@/lib/i18n/server';
 import { currentUser } from '@/lib/venue';
@@ -34,5 +35,11 @@ export async function unlink(clientId: string) {
   const user = await currentUser();
   if (!user) redirect('/sign-in?back=/account');
   await disconnect(user.id, clientId);
+  revalidatePath('/account');
+}
+
+export async function removePasskey(id: string) {
+  // The library only deletes one that belongs to whoever is signed in
+  await auth.api.deletePasskey({ body: { id }, headers: await headers() });
   revalidatePath('/account');
 }

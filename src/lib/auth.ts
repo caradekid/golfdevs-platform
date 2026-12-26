@@ -1,4 +1,5 @@
 import { mcp } from '@better-auth/mcp';
+import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { eq } from 'drizzle-orm';
@@ -11,6 +12,9 @@ import { localeOfHeaders } from './i18n/server';
 import { sendMail } from './mail';
 import { MCP_RESOURCE, MCP_SCOPE, MCP_WRITE_SCOPE } from './mcp-config';
 import { allowSignInLink } from './throttle';
+
+// A passkey only works on the address it was created for
+const site = new URL(process.env.BETTER_AUTH_URL ?? 'http://localhost:3000');
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg', schema }),
@@ -52,6 +56,8 @@ export const auth = betterAuth({
         }, t.locale);
       },
     }),
+    // An optional quicker way in; the email link always works
+    passkey({ rpName: 'GolfDevs', rpID: site.hostname, origin: site.origin }),
     nextCookies(),
   ],
 });
