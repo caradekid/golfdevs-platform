@@ -64,6 +64,8 @@ Running locally: [README](../README.md).
   points in square brackets: minimum age, withdrawal from subscriptions, refunds of unused credit and the safeguards of
   providers outside the EU. Before a real venue: its own legal name, tax ID and contact (there is no field for them yet)
   and the owner's `LEGAL_TAX_ID` and `LEGAL_ADDRESS`. Invoices go through the integrations.
+- Outage watch: UptimeRobot on `/api/health` is set up ([deploy.md](deploy.md)). DMARC is published for golfdevs.app, and
+  the owner's name and email show on `/privacy` and `/terms`.
 - Holded has only been tried against a fake: check with a real account whether prices are expected without VAT, the tax
   codes and whether receipts stay as drafts.
 
