@@ -153,7 +153,7 @@ export const player: Messages = {
   'Cancelled: refunded {amount}.': ['Cancelada: te hemos devuelto {amount}.', 'Cancel·lada: t’hem retornat {amount}.', 'Cancelada: devolvémosche {amount}.'],
   'The time to pay has passed or the booking was cancelled. Nothing has been charged.': ['Se ha pasado el plazo de pago o la reserva se ha cancelado. No se ha cobrado nada.', 'Ha vençut el termini de pagament o la reserva s’ha cancel·lat. No s’ha cobrat res.', 'Pasou o prazo de pagamento ou cancelouse a reserva. Non se cobrou nada.'],
   'with {name}': ['con {name}', 'amb {name}', 'con {name}'],
-  '{amount} of credit · expires after {days} days': ['{amount} de saldo · caduca a los {days} días', '{amount} de saldo · caduca al cap de {days} dies', '{amount} de saldo · caduca aos {days} días'],
+  '{amount} of credit, expires after {days} days': ['{amount} de saldo, caduca a los {days} días', '{amount} de saldo, caduca al cap de {days} dies', '{amount} de saldo, caduca aos {days} días'],
   'Monthly fee. The first one is paid now.': ['Cuota mensual. La primera se paga ahora.', 'Quota mensual. La primera es paga ara.', 'Cota mensual. A primeira págase agora.'],
   'Price': ['Precio', 'Preu', 'Prezo'],
   'Total': ['Total', 'Total', 'Total'],

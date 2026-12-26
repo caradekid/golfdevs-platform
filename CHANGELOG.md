@@ -2,6 +2,12 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.9.1
+
+- Emails fit a phone: a long address or code wraps, and the venue's name and the footer line up with the text.
+- On a phone the main button no longer touches the date under it, the venue's four tabs fit, and long addresses end in an ellipsis in Subscriptions.
+- Occupancy under one percent reads "<1%", and hours use the reader's decimal mark.
+
 ## 0.9.0
 
 - The team can book someone without an email, with a name and optionally a mobile. Nothing is sent to them.

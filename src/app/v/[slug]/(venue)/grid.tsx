@@ -126,7 +126,7 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
                           e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                         }}
                       >
-                        {slot.state === 'free' && onePrice !== undefined ? (sel.id === r.id && starts.includes(m) && <Check aria-hidden className="mx-auto size-4" />) : wait ? <span className="inline-flex items-center gap-1">{onList ? <BellRing aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}{onList ? t('On the list') : label}</span> : label}
+                        {slot.state === 'free' && onePrice !== undefined ? (sel.id === r.id && starts.includes(m) && <Check aria-hidden className="mx-auto size-4" />) : wait ? <span className="inline-flex flex-col items-center gap-0.5 sm:flex-row sm:gap-1">{onList ? <BellRing aria-hidden className="size-3.5" /> : <Bell aria-hidden className="size-3.5" />}{onList ? t('On the list') : label}</span> : label}
                       </button>
                     </td>
                   );

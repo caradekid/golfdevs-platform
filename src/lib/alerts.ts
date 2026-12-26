@@ -65,7 +65,7 @@ export function alertMail(t: T, place: string, what: string, at = new Date()): M
         : t('If it only happens once, there is nothing to do. If it repeats, forward this email to whoever looks after the site.'),
     ],
     rows: [{ label: t('When'), value: at.toLocaleString(INTL[t.locale], { timeZone: 'Europe/Madrid', dateStyle: 'long', timeStyle: 'short' }) }],
-    note: t('Technical detail: {detail}', { detail: `${place} · ${what}` }),
+    note: t('Technical detail: {detail}', { detail: `${place}, ${what}` }),
   };
 }
 

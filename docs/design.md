@@ -37,6 +37,7 @@ What a designer checks after the rules are met.
 - Links that add something read the same everywhere: "Add plan", "Add pack", without "+".
 - On a phone the header gives way to the content: the first thing to act on is in view without scrolling.
 - A field explains itself in its tooltip, not in a paragraph above the form.
+- A long address or name ends in an ellipsis in a list; it never breaks mid-word. In an email it wraps.
 
 ## What shows and what folds
 
