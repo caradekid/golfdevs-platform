@@ -30,7 +30,7 @@ In addition to `PAGOS_SIMULADOS=si`:
 ## Each venue's own account (Stripe Connect)
 
 1. In the platform's Stripe dashboard, open **Connect** and turn it on (it asks you to accept Stripe's terms).
-2. In the venue's **Settings → Card payments**, the owner presses **Connect Stripe** and fills in Stripe's pages. In test mode Stripe offers made-up data.
+2. In the venue's **Integrations → Stripe**, the owner presses **Connect Stripe** and fills in Stripe's pages. In test mode Stripe offers made-up data.
 3. From then on that venue's payments, refunds and subscriptions happen inside its account. A venue that has not connected still charges into the platform's test account; that must not be possible with real money.
 4. On a published site, add a second webhook destination for events from **Connected accounts**, with the same address and events, and put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET`.
 

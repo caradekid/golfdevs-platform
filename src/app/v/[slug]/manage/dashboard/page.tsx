@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
@@ -86,14 +87,7 @@ export default async function Dashboard({ params, searchParams }: Props) {
             note={changed && <span className={change! > 0 ? 'text-[#0b7a4b]' : change! < 0 ? 'text-destructive' : undefined}>{changed}</span>}
           />
           <Stat label={t('Occupancy')} value={occupancy} note={r.untilToday ? t('{busy} h of {open}, to date', hoursNote) : t('{busy} h of {open}', hoursNote)} />
-          <Stat
-            label={t('Bookings')} value={String(r.bookings)} href={`/v/${slug}/manage`}
-            note={r.cancelled === 1 ? t('1 cancelled or expired unpaid') : t('{count} cancelled or expired unpaid', { count: r.cancelled })}
-          />
-          <Stat
-            label={t('Subscribers now')} value={String(r.members.now)} href={`/v/${slug}/manage/members`}
-            note={t('{joined} joined, {left} left this month', { joined: r.members.joined, left: r.members.left })}
-          />
+          <Stat label={t('Bookings')} value={String(r.bookings)} href={`/v/${slug}/manage`} />
         </div>
 
         <div className="panels">
@@ -116,6 +110,7 @@ export default async function Dashboard({ params, searchParams }: Props) {
               <ul className="m-0 w-full list-none p-0 text-muted-foreground">
                 <li>{t('Online {online}, at venue {venue}', { online: money(r.byMethod.online), venue: money(r.byMethod.venue) })}</li>
                 <li>{t('Extras on this month’s bookings: {amount}', { amount: money(r.extras) })}</li>
+                <li><Link href={`/v/${slug}/manage/members`}>{t('Subscribers now')}: {r.members.now}</Link>. {t('{joined} joined, {left} left this month', { joined: r.members.joined, left: r.members.left })}</li>
                 <li>{t('Active monthly fees: {amount}', { amount: money(r.members.monthly) })}</li>
                 <li>{t('Unspent pack and gift credit: {amount}', { amount: money(r.owed) })}</li>
               </ul>

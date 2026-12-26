@@ -1,6 +1,4 @@
 import type { T } from '@/lib/i18n';
-import { stripeStatus } from '@/lib/connect';
-import { stripeKey } from '@/lib/env';
 import { getT } from '@/lib/i18n/server';
 import { settings } from '@/lib/staff';
 import { addDays, dayLabel, euros, hhmm } from '@/lib/time';
@@ -29,7 +27,6 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
   const data = await settings(venue, user.id);
   const isOwner = role === 'owner';
   const t = await getT();
-  const payments = isOwner && stripeKey() ? await stripeStatus(venue, user.id) : null;
   const dayName = (d: number) => {
     const name = dayLabel(addDays('2024-01-07', d), { weekday: 'short' }, t.locale); // that date is a Sunday
     return name[0].toUpperCase() + name.slice(1);
@@ -40,6 +37,50 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
       <PageHead title={isOwner ? t('Settings') : t('Closures')} />
       <div className={isOwner ? 'modules' : undefined}>
       <section>
+      {isOwner && (
+        <>
+          <article className="panel mb-4">
+          <More label={t('Opening hours')}>
+          <ActionForm slug={slug} op="hours" submit={t('Save hours')} className="stack">
+            {WEEK.map((d) => {
+              const h = data.hours.find((x) => x.weekday === d);
+              return (
+                <div key={d} className="grid w-full grid-cols-[4.5rem_1fr_1fr] items-center gap-2">
+                  <label><input type="checkbox" name={`open${d}`} defaultChecked={!!h} /> {dayName(d)}</label>
+                  <input type="time" name={`from${d}`} defaultValue={clock(h?.opensMin ?? 600)} aria-label={t('{day} opens', { day: dayName(d) })} />
+                  <input type="time" name={`to${d}`} defaultValue={clock(h?.closesMin ?? 1320)} aria-label={t('{day} closes', { day: dayName(d) })} />
+                </div>
+              );
+            })}
+          </ActionForm>
+          </More>
+          <More label={t('Name and booking rules')}>
+          <ActionForm slug={slug} op="rules" submit={t('Save')} className="stack">
+            <label>{t('Name')} <input name="name" defaultValue={venue.name} required /></label>
+            <label>{t('Days in advance')} <input type="number" name="maxAdvanceDays" min={0} max={90} defaultValue={venue.maxAdvanceDays} /></label>
+            <label>{t('Upcoming bookings per player')} <input type="number" name="maxActiveBookings" min={1} max={50} defaultValue={venue.maxActiveBookings} /></label>
+            <label>{t('Cancel up to (hours before)')} <input type="number" name="cancelNoticeHours" min={0} max={168} defaultValue={venue.cancelNoticeHours} /></label>
+          </ActionForm>
+          </More>
+          <More label={t('Address, logo and photo')}>
+            <ActionForm slug={slug} op="address" submit={t('Save')} className="stack">
+              <label>{t('Address')} <input name="address" defaultValue={venue.address ?? ''} maxLength={200} autoComplete="street-address" /></label>
+            </ActionForm>
+            <PhotoForm slug={slug} kind="logo" />
+            <PhotoForm slug={slug} kind="photo" />
+          </More>
+          <More label={t('Business details')}>
+            <ActionForm slug={slug} op="business" submit={t('Save')} className="stack">
+              <label>{t('Business name')} <input name="legalName" defaultValue={venue.legalName ?? ''} maxLength={120} autoComplete="organization" /></label>
+              <label>{t('Tax ID')} <input name="taxId" defaultValue={venue.taxId ?? ''} maxLength={20} /></label>
+              <label>{t('Registered address')} <input name="legalAddress" defaultValue={venue.legalAddress ?? ''} maxLength={200} placeholder={venue.address ?? ''} /></label>
+              <label>{t('Email')} <input type="email" name="contactEmail" defaultValue={venue.contactEmail ?? ''} maxLength={120} /></label>
+              <small>{t('Players see these details.')}</small>
+            </ActionForm>
+          </More>
+          </article>
+        </>
+      )}
       <article className="panel mb-4">
       <h2 className="!mt-0">{t('Closures and holidays')}</h2>
       {data.closures.length === 0 && <p className="hint">{t('No closures scheduled.')}</p>}
@@ -57,71 +98,15 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
       </More>
       </article>
 
-      {payments && (
-        <article className="panel mb-4">
-          <h2 className="!mt-0">{t('Card payments')}</h2>
-          {payments === 'ready' ? <p className="hint">{t('Connected: online payments go to your Stripe account.')}</p> : (
-            <ActionForm slug={slug} op="stripe" submit={payments === 'none' ? t('Connect Stripe') : t('Finish in Stripe')}>
-              <p className="hint">{payments === 'none' ? t('Get online payments into your own Stripe account.') : t('Stripe still needs some details before it can take cards.')}</p>
-            </ActionForm>
-          )}
-        </article>
-      )}
-
-      {isOwner && (
-        <>
-          <article className="panel mb-4">
-          <More label={t('Address, logo and photo')}>
-            <ActionForm slug={slug} op="address" submit={t('Save')} className="stack">
-              <label>{t('Address')} <input name="address" defaultValue={venue.address ?? ''} maxLength={200} autoComplete="street-address" /></label>
-            </ActionForm>
-            <PhotoForm slug={slug} kind="logo" />
-            <PhotoForm slug={slug} kind="photo" />
-          </More>
-          <More label={t('Business details')}>
-            <ActionForm slug={slug} op="business" submit={t('Save')} className="stack">
-              <label>{t('Business name')} <input name="legalName" defaultValue={venue.legalName ?? ''} maxLength={120} autoComplete="organization" /></label>
-              <label>{t('Tax ID')} <input name="taxId" defaultValue={venue.taxId ?? ''} maxLength={20} /></label>
-              <label>{t('Registered address')} <input name="legalAddress" defaultValue={venue.legalAddress ?? ''} maxLength={200} placeholder={venue.address ?? ''} /></label>
-              <label>{t('Email')} <input type="email" name="contactEmail" defaultValue={venue.contactEmail ?? ''} maxLength={120} /></label>
-              <small>{t('Players see these details.')}</small>
-            </ActionForm>
-          </More>
-          <More label={t('Name and booking rules')}>
-          <ActionForm slug={slug} op="rules" submit={t('Save')} className="stack">
-            <label>{t('Name')} <input name="name" defaultValue={venue.name} required /></label>
-            <label>{t('Days in advance')} <input type="number" name="maxAdvanceDays" min={0} max={90} defaultValue={venue.maxAdvanceDays} /></label>
-            <label>{t('Upcoming bookings per player')} <input type="number" name="maxActiveBookings" min={1} max={50} defaultValue={venue.maxActiveBookings} /></label>
-            <label>{t('Cancel up to (hours before)')} <input type="number" name="cancelNoticeHours" min={0} max={168} defaultValue={venue.cancelNoticeHours} /></label>
-          </ActionForm>
-          </More>
-
-          <More label={t('Opening hours')}>
-          <ActionForm slug={slug} op="hours" submit={t('Save hours')} className="stack">
-            {WEEK.map((d) => {
-              const h = data.hours.find((x) => x.weekday === d);
-              return (
-                <div key={d} className="grid w-full grid-cols-[4.5rem_1fr_1fr] items-center gap-2">
-                  <label><input type="checkbox" name={`open${d}`} defaultChecked={!!h} /> {dayName(d)}</label>
-                  <input type="time" name={`from${d}`} defaultValue={clock(h?.opensMin ?? 600)} aria-label={t('{day} opens', { day: dayName(d) })} />
-                  <input type="time" name={`to${d}`} defaultValue={clock(h?.closesMin ?? 1320)} aria-label={t('{day} closes', { day: dayName(d) })} />
-                </div>
-              );
-            })}
-          </ActionForm>
-          </More>
-          </article>
-        </>
-      )}
       </section>
 
       {isOwner && (
         <section>
           <h2 className="!mt-0">{t('Simulators and prices')}</h2>
           <p className="hint">{t('Each slot lasts {minutes} min. The fixed price is per slot. An end time of 00:00 means midnight.', { minutes: venue.slotMinutes })}</p>
-          {[...data.resources, null].map((r) => (
-            <article key={r?.id ?? 'new'} className="panel mb-2 !px-4 !py-0">
-            <More label={!r ? t('+ Add simulator') : r.active ? r.name : t('{name} (inactive)', { name: r.name })}>
+          {(() => {
+            const editor = (r: (typeof data.resources)[number] | null) => (
+            <More key={r?.id ?? 'new'} label={r?.name ?? t('+ Add simulator')}>
               <ActionForm slug={slug} op="resource" submit={t('Save')} className="stack">
                 <input type="hidden" name="id" value={r?.id ?? ''} />
                 <label>{t('Name')} <input name="name" defaultValue={r?.name} required /></label>
@@ -165,8 +150,21 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
                 </>
               )}
             </More>
-            </article>
-          ))}
+            );
+            const inactive = data.resources.filter((r) => !r.active);
+            return (
+              <>
+                {[...data.resources.filter((r) => r.active), null].map((r) => <article key={r?.id ?? 'new'} className="panel mb-2 !px-4 !py-0">{editor(r)}</article>)}
+                {inactive.length > 0 && (
+                  <article className="panel mb-2 !px-4 !py-0">
+                    <More label={t('Inactive ({count})', { count: inactive.length })}>
+                      <div className="w-full">{inactive.map(editor)}</div>
+                    </More>
+                  </article>
+                )}
+              </>
+            );
+          })()}
         </section>
       )}
       </div>
