@@ -134,6 +134,7 @@ async function create(tx: Tx, v: Venue, userId: string, plan: Plan, method: 'onl
 }
 
 export function buyMembership(v: Venue, userId: string, planId: string, now = new Date()) {
+  if (v.payAtVenue) throw new BookingError('Payments here are made at the venue');
   return withVenue(v.id, async (tx) => {
     const [plan] = await tx.select().from(membershipPlan).where(and(eq(membershipPlan.id, planId), eq(membershipPlan.active, true)));
     if (!plan || plan.visibility === 'staff') throw new BookingError('That plan is not on sale');

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import Card from '@/components/card';
 import More from '@/components/more';
 import { GIFT_MAX, GIFT_MIN, giftsBought, packsOnSale, wallet } from '@/lib/credit';
@@ -14,6 +15,7 @@ export default async function Credit({ params, searchParams }: Props) {
   const { slug } = await params;
   const { redeemed } = await searchParams;
   const venue = await venueBySlug(slug);
+  if (venue.payAtVenue) notFound();
   const t = await getT();
   const user = await currentUser();
   const packs = await packsOnSale(venue);

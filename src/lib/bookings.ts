@@ -230,13 +230,13 @@ export function locked<T>(v: Venue, userId: string, work: (tx: Tx) => Promise<T>
 export { insert, cancelIn };
 
 /**
- * Without `moving`, holds the slot until paid.
+ * Without `moving`, holds the slot until paid, or confirms it at venues where players pay on arrival.
  * With `moving`, changes that booking: if the new one fails, the old one stays as it was.
  */
 export function book(v: Venue, userId: string, req: Request, moving?: string, now = new Date()) {
   return locked(v, userId, async (tx) => {
     await release(tx, now);
-    if (!moving) return { ...(await insert(tx, v, userId, userId, req, now, { staff: false, pay: 'online' })), refunded: 0, credited: 0 };
+    if (!moving) return { ...(await insert(tx, v, userId, userId, req, now, { staff: false, pay: v.payAtVenue ? 'later' : 'online' })), refunded: 0, credited: 0 };
 
     const old = await cancelIn(tx, v, userId, moving, now, { staff: false, refund: false });
     if (old.booking.status === 'pending') throw new BookingError('Pay for the booking first, or cancel it');
@@ -245,12 +245,14 @@ export function book(v: Venue, userId: string, req: Request, moving?: string, no
     // Prices are compared before discount; any discount is kept in the same proportion
     const before = old.booking.priceCents + old.booking.discountCents;
     const unpaid = old.charge?.status === 'pending';
+    // Owed at the venue: benefits are already in the price, unlike a charge still to be paid online
+    const atVenue = unpaid && old.charge?.method === 'venue';
     if (made.priceCents > before && !unpaid) {
       throw new BookingError('That slot costs {amount} more. Cancel this booking (you get a full refund) and book the new one', { amount: euros(made.priceCents - before) });
     }
     // Member benefits are recalculated for the new slot (it may fall in another month or off-band)
-    const member = !unpaid && old.booking.membershipId ? await memberBenefit(tx, v, made, made.priceCents, true) : undefined;
-    const price = unpaid || !before ? made.priceCents
+    const member = (!unpaid || atVenue) && old.booking.membershipId ? await memberBenefit(tx, v, made, made.priceCents, true) : undefined;
+    const price = atVenue ? made.priceCents - (member?.off ?? 0) : unpaid || !before ? made.priceCents
       : old.booking.membershipId ? made.priceCents - (member?.off ?? 0)
         : Math.round((made.priceCents * old.booking.priceCents) / before);
     if (!unpaid && price > old.booking.priceCents) {
@@ -292,7 +294,7 @@ export function myBookings(v: Venue, userId: string, now = new Date()) {
     const list = await tx.select({
       id: booking.id, startsAt: booking.startsAt, endsAt: booking.endsAt, players: booking.players, priceCents: booking.priceCents,
       status: booking.status, holdExpiresAt: booking.holdExpiresAt, resourceName: resource.name,
-      paymentId: payment.id, paymentStatus: payment.status,
+      paymentId: payment.id, paymentStatus: payment.status, method: payment.method,
     }).from(booking).innerJoin(resource, eq(resource.id, booking.resourceId)).leftJoin(payment, eq(payment.bookingId, booking.id))
       .where(and(eq(booking.userId, userId), isNull(booking.eventId), ne(booking.status, 'cancelled'), gt(booking.endsAt, now)))
       .orderBy(asc(booking.startsAt));

@@ -30,7 +30,7 @@ export default async function MyBookings({ params, searchParams }: Props) {
   const time = { hour: '2-digit', minute: '2-digit' } as const;
 
   // One filled button: the first booking still to be paid
-  const first = list.find((b) => b.paymentStatus === 'pending')?.id;
+  const first = list.find((b) => b.paymentStatus === 'pending' && b.method !== 'venue')?.id;
   const main = cn(buttonVariants(), 'h-11 rounded-xl px-5 text-primary-foreground no-underline');
 
   return (
@@ -71,7 +71,10 @@ export default async function MyBookings({ params, searchParams }: Props) {
             )}
           </>}
         >
-          {b.paymentStatus === 'pending' && (
+          {b.paymentStatus === 'pending' && b.method === 'venue' && b.priceCents + b.items.length > 0 && (
+            <p className="m-0 text-sm">{t('{amount} to pay at the venue', { amount: euros(b.priceCents + b.items.reduce((sum, i) => sum + i.priceCents, 0), t.locale) })}</p>
+          )}
+          {b.paymentStatus === 'pending' && b.method !== 'venue' && (
             <>
               <p className="m-0 text-sm text-destructive">
                 {b.status === 'pending' && b.holdExpiresAt ? t('Payment due: slot held until {time}', { time: format(b.holdExpiresAt, time) }) : t('Unpaid')}

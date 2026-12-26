@@ -400,6 +400,20 @@
       "when": 1798286890424,
       "tag": "0056_claves_de_acceso_permiso",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798288617585,
+      "tag": "0057_pago_en_el_local",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798288618008,
+      "tag": "0058_pago_en_el_local_permiso",
+      "breakpoints": true
     }
   ]
 }

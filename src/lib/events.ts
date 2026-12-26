@@ -192,6 +192,7 @@ export function signUp(v: Venue, userId: string, eventId: string, partner = '', 
     if (rows.length >= found.capacity) throw new BookingError('There are no places left');
 
     const paid = found.priceCents > 0;
+    if (paid && v.payAtVenue) throw new BookingError('Payments here are made at the venue');
     await tx.insert(venueMember).values({ venueId: v.id, userId, role: 'player' }).onConflictDoNothing();
     const [{ id }] = await tx.insert(eventSignup).values({
       venueId: v.id, eventId, userId, partnerName: found.perSignup === 2 ? partner.trim() : null,

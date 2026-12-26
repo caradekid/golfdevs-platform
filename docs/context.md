@@ -59,8 +59,9 @@ Running locally: [README](../README.md).
 ## What is left
 
 **Before a real venue uses it**
-- Players cannot finish a booking on a real site: online payment is only simulated. Offering payment at the venue is
-  proposed, not decided. The team also needs an email to book for someone who phones.
+- The first venue takes payment at the venue (Settings, "How players pay"). There, packs are not offered and paid
+  events cannot be signed up to: credit can only be spent online, and the till does not collect sign-ups. The team
+  also needs an email to book for someone who phones.
 - Signing up a venue: [onboarding.md](onboarding.md).
 - A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).
 - Real payments: each venue's own Stripe account before charging, named in the privacy notice.

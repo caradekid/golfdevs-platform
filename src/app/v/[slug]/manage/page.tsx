@@ -108,7 +108,7 @@ export default async function Calendar({ params, searchParams }: Props) {
               <input type="hidden" name="value" value={selected.noShow ? 'no' : 'yes'} />
             </ActionForm>
           )}
-          {selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
+          {!venue.payAtVenue && selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
             <ActionForm slug={slug} op="paid" submit={t('Mark as paid at venue')}>
               <input type="hidden" name="id" value={selected.id} />
               <Tender t={t} />

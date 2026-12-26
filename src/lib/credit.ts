@@ -124,8 +124,14 @@ async function charge(tx: Tx, v: Venue, creditId: string, cents: number) {
   return id;
 }
 
+/** Credit can only be spent when paying online. */
+function onlineOnly(v: Venue) {
+  if (v.payAtVenue) throw new BookingError('Payments here are made at the venue');
+}
+
 /** A pack has no credit until it is paid for. */
 export function buyPack(v: Venue, userId: string, packId: string) {
+  onlineOnly(v);
   return withVenue(v.id, async (tx) => {
     const [pack] = await tx.select().from(creditPack).where(and(eq(creditPack.id, packId), eq(creditPack.active, true)));
     if (!pack) throw new BookingError('That pack is no longer on sale');
@@ -142,6 +148,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 12 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
 export function buyGift(v: Venue, userId: string, cents: number) {
+  onlineOnly(v);
   return withVenue(v.id, async (tx) => {
     if (!Number.isInteger(cents) || cents < GIFT_MIN || cents > GIFT_MAX) {
       throw new BookingError('The amount has to be between {min} and {max}', { min: euros(GIFT_MIN), max: euros(GIFT_MAX) });

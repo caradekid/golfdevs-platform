@@ -117,7 +117,8 @@ GitHub then stores personal data (encrypted, in the United States): the privacy 
 ## Before real people come in
 
 - Privacy notice and terms reviewed ([privacy.md](privacy.md)).
-- Real payments: with `PAGOS_SIMULADOS` unset, today **it is not possible to pay online**.
+- Real payments: with `PAGOS_SIMULADOS` unset, today **it is not possible to pay online**. New venues there start
+  with payment at the venue.
 - An external monitor on `/api/health`, set up: UptimeRobot free plan, every 30 minutes, alert by email to the owner.
   It covers the outages in which the error alert cannot get out. Keep the interval: each check wakes the database, and
   checking every 5 minutes would likely use up Neon's free compute hours. The alert carries no customer data; the detail

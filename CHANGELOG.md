@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.7.0
+
+- Each venue chooses how players pay. At the venue: players book without a card and pay when they arrive; nothing is sold online.
+
 ## 0.6.0
 
 - "Your account": name, language, passkeys, other devices, connected apps, your data and account deletion in one place, also inside management.

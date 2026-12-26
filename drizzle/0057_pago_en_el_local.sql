@@ -1,0 +1,1 @@
+ALTER TABLE "venue" ADD COLUMN "pay_at_venue" boolean DEFAULT false NOT NULL;
