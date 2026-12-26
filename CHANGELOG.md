@@ -2,6 +2,12 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.4.2
+
+- The calendar has a "New booking" button, opens at the current time and shows "+" only under the pointer.
+- Group and weekly bookings are made from the calendar; "Groups & series" leaves the menu.
+- A client's file starts with "Book for this client", and the till names each way of paying once.
+
 ## 0.4.1
 
 - Management screens share one width and one header: the title matches the menu, and the main action is top right.

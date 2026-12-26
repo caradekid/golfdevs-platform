@@ -126,6 +126,12 @@ button:disabled { cursor:default; }
 .head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin:0 0 24px; }
 .head h1 { margin:0; }
 .head-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+/* On a phone the main action sits beside the title, so the other controls keep one row */
+@media (max-width:767px) {
+  .head { position:relative; align-content:flex-start; }
+  .head-controls:has(> :not(.btn-primary)) { flex-basis:100%; }
+  .head-controls .btn-primary { position:absolute; top:0; right:0; }
+}
 .stepper { display:flex; align-items:center; gap:4px; }
 .stepper strong { min-width:8rem; text-align:center; font-size:15px; white-space:nowrap; }
 @media (min-width:768px) { .stepper strong { min-width:11rem; } }
@@ -173,7 +179,7 @@ a.line:hover { background:var(--muted); }
 .week th, .calendar.week td { min-width:72px; }
 .calendar .booked.some { background:var(--accent); color:var(--accent-foreground); }
 .week thead a { display:flex; align-items:center; justify-content:center; color:inherit; text-decoration:none; }
-.calendar .free { display:flex; align-items:center; justify-content:center; color:#c3cad6; font-size:16px; }
+.calendar .free { display:flex; align-items:center; justify-content:center; color:transparent; font-size:16px; }
 .calendar .free:hover, .calendar .free:focus-visible { background:var(--accent); color:var(--accent-foreground); }
 
 .data-table { overflow-x:auto; width:100%; }

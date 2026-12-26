@@ -8,14 +8,16 @@ import { addDays, dayIn, dayLabel, euros, hhmm, person, weekdayOf, zonedToUtc } 
 import CloseLink from '@/components/close-link';
 import More from '@/components/more';
 import { staffContext } from './context';
-import { PageHead, Stepper } from './ui';
+import { PageHead, Sheet, Stepper } from './ui';
+import ScrollTo from './scroll-to';
+import SeriesForm from './series-form';
 import ActionForm from './form';
 import Tender from './tender';
 import Week from './week';
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ view?: string; day?: string; booking?: string; new?: string; time?: string; for?: string }>;
+  searchParams: Promise<{ view?: string; day?: string; booking?: string; new?: string; time?: string; for?: string; series?: string }>;
 };
 
 export default async function Calendar({ params, searchParams }: Props) {
@@ -46,8 +48,15 @@ export default async function Calendar({ params, searchParams }: Props) {
 
   const columns = data.resources.filter((r) => r.active || data.bookings.some((b) => b.resourceId === r.id));
   const selected = data.bookings.find((b) => b.id === query.booking);
-  const newSim = columns.find((r) => r.id === query.new && r.active);
-  const newStart = Number(query.time);
+  // The row of the current time, when the day shown is today
+  const now = day === today ? minuteOf(new Date()) : undefined;
+  const nowRow = now === undefined ? 0 : Math.max(0, rows.filter((m) => m <= now).length - 1);
+  // From the header button no cell was chosen: the form asks for simulator and time
+  const anyCell = query.new === 'any';
+  const sims = data.resources.filter((r) => r.active);
+  const newSim = anyCell ? sims[0] : columns.find((r) => r.id === query.new && r.active);
+  const newStart = anyCell ? rows.find((m) => now === undefined || m >= now) ?? rows[0] : Number(query.time);
+  const booking = !!newSim && rows.includes(newStart) && !data.closed;
   const money = (b: (typeof data.bookings)[number]) =>
     b.status === 'pending' ? t('paying now')
       : b.paymentStatus === 'pending' ? t('unpaid')
@@ -73,11 +82,12 @@ export default async function Calendar({ params, searchParams }: Props) {
           today={day !== today ? `/v/${slug}/manage?day=${today}${keep}${view}` : undefined}
         />
         <Link className="btn" href={week ? base : `${base}&view=week`}>{week ? t('Day view') : t('Week view')}<Pending /></Link>
+        {!data.closed && rows.length > 0 && <Link className="btn btn-primary" href={`${base}&new=any`} scroll={false}>{t('New booking')}<Pending /></Link>}
       </PageHead>
       {!week && data.closed && <p className="notice">{t('Closed: {reason}', { reason: data.closed.reason })}</p>}
       {client && <p className="notice">{t('Pick a free time to book for {name}.', { name: client.name })} <Link href={`/v/${slug}/manage?day=${day}`}>{t('Stop')}</Link></p>}
 
-      {(selected || (newSim && rows.includes(newStart))) && backdrop}
+      {(selected || booking) && backdrop}
       {selected?.eventName && (
         <section className="sheet" aria-label={t('Event')}>
           {close}
@@ -156,15 +166,24 @@ export default async function Calendar({ params, searchParams }: Props) {
         </section>
       )}
 
-      {newSim && rows.includes(newStart) && (
-        <section className="sheet" key={`${newSim.id}-${newStart}`} aria-label={t('New booking')}>
+      {booking && (
+        <section className="sheet" key={`${query.new}-${newStart}`} aria-label={t('New booking')}>
           {close}
           <p className="m-0 mb-1 text-lg font-semibold">{t('New booking')}</p>
-          <p className="m-0 mb-3 text-muted-foreground">{newSim.name}, {hhmm(newStart)}</p>
+          <p className="m-0 mb-3 text-muted-foreground first-letter:uppercase">{anyCell ? dayLabel(day, { weekday: 'long', day: 'numeric', month: 'long' }, t.locale) : `${newSim.name}, ${hhmm(newStart)}`}</p>
           <ActionForm slug={slug} op="book" submit={t('Book')} className="stack">
-            <input type="hidden" name="resourceId" value={newSim.id} />
             <input type="hidden" name="day" value={day} />
-            <input type="hidden" name="startMin" value={newStart} />
+            {anyCell ? (
+              <span className="grid grid-cols-2 gap-2">
+                <label>{t('Simulator')} <select name="resourceId">{sims.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+                <label>{t('Time')} <select name="startMin" defaultValue={newStart}>{rows.map((m) => <option key={m} value={m}>{hhmm(m)}</option>)}</select></label>
+              </span>
+            ) : (
+              <>
+                <input type="hidden" name="resourceId" value={newSim.id} />
+                <input type="hidden" name="startMin" value={newStart} />
+              </>
+            )}
             <input name="name" placeholder={t('Name')} aria-label={t('Name')} autoComplete="off" defaultValue={client?.name} required />
             <input type="email" name="email" placeholder={t('Email')} aria-label={t('Email')} defaultValue={client?.email} required />
             <div className="w-full">
@@ -174,18 +193,27 @@ export default async function Calendar({ params, searchParams }: Props) {
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n * step} min</option>)}
                   </select>
                 </label>
-                <label>{t('Players')} <input type="number" name="players" min={1} max={newSim.capacity} defaultValue={1} /></label>
+                <label>{t('Players')} <input type="number" name="players" min={1} max={anyCell ? Math.max(...sims.map((r) => r.capacity)) : newSim.capacity} defaultValue={1} /></label>
                 <label>{t('Payment')}
                   <select name="pay"><option value="cash">{t('Paid in cash')}</option><option value="card">{t('Paid by card')}</option><option value="link">{t('Send payment link')}</option></select>
                 </label>
               </More>
             </div>
           </ActionForm>
+          <p className="m-0 mt-4 text-sm"><Link href={`${base}&series=1`} scroll={false}>{t('Several simulators or weeks')}</Link></p>
         </section>
+      )}
+
+      {query.series && (
+        <Sheet t={t} close={base} title={t('Group or weekly booking')}>
+          <p className="m-0 text-sm text-muted-foreground">{t('If any slot is taken, nothing is booked.')}</p>
+          <SeriesForm slug={slug} t={t} sims={sims} step={step} day={day} />
+        </Sheet>
       )}
 
       {load ? <Week t={t} data={load} today={today} dayHref={(d) => `/v/${slug}/manage?day=${d}${keep}`} /> : rows.length === 0 ? <p>{t('Closed this day.')}</p> : (
         <div className="calendar fade-in" key={day}>
+          {now !== undefined && <ScrollTo row={Math.max(0, nowRow - 1)} />}
           <table>
             <thead><tr><th>{t('Time')}</th>{columns.map((r) => <th key={r.id} scope="col">{r.active ? r.name : t('{name} (inactive)', { name: r.name })}</th>)}</tr></thead>
             <tbody>

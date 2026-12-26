@@ -28,7 +28,6 @@ export default async function Layout({ children, params }: { children: React.Rea
       ...(waiting ? [{ href: `${base}/approvals`, label: `${t('Approvals')} (${waiting})`, icon: 'approvals' as const }] : []),
       { href: `${base}/till`, label: t('Till'), icon: 'till' },
       { href: `${base}/clients`, label: t('Clients'), icon: 'clients' },
-      { href: `${base}/groups`, label: t('Groups & series'), icon: 'groups' },
       { href: `${base}/events`, label: t('Events'), icon: 'events' },
     ],
     [
