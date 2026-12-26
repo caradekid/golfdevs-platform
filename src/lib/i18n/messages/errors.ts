@@ -141,4 +141,6 @@ export const errors: Messages = {
   'You can wait for up to {count} times at once': ['Puedes esperar hasta {count} horas a la vez', 'Pots esperar fins a {count} hores alhora', 'Podes agardar ata {count} horas á vez'],
   'Payments here are made at the venue': ['Aquí los pagos se hacen en el local', 'Aquí els pagaments es fan al local', 'Aquí os pagamentos fanse no local'],
   'There is nothing to collect for that sign-up': ['No hay nada que cobrar de esa inscripción', 'No hi ha res a cobrar d’aquesta inscripció', 'Non hai nada que cobrar desa inscrición'],
+  'A name or an email is needed': ['Hace falta un nombre o un correo', 'Cal un nom o un correu', 'Fai falta un nome ou un correo'],
+  'A payment link needs an email': ['Para enviar el enlace de pago hace falta un correo', 'Per enviar l’enllaç de pagament cal un correu', 'Para enviar a ligazón de pagamento fai falta un correo'],
 };

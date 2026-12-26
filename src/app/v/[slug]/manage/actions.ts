@@ -47,8 +47,8 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
   try {
     switch (op) {
       case 'book': {
-        const pay = text(f, 'pay') === 'link' ? 'link' : 'venue';
-        const made = await staff.staffBook(venue, user.id, { email: text(f, 'email'), name: text(f, 'name') }, request(), new Date(), pay, tender());
+        const pay = text(f, 'pay') === 'link' ? 'link' : text(f, 'pay') === 'later' ? 'later' : 'venue';
+        const made = await staff.staffBook(venue, user.id, { email: text(f, 'email'), name: text(f, 'name'), phone: text(f, 'phone') }, request(), new Date(), pay, tender());
         const link = pay === 'link' && made.paymentId ? payUrl(venue, made.paymentId) : undefined;
         await bookedMail(venue, text(f, 'email'), made, link);
         next = `/v/${slug}/manage?day=${text(f, 'day')}`;

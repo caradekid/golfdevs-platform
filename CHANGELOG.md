@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.9.0
+
+- The team can book someone without an email, with a name and optionally a mobile. Nothing is sent to them.
+- A booking taken at the desk can be left to pay at the venue.
+
 ## 0.8.1
 
 - Terms and privacy: the open points are filled in (age, VAT, 14-day withdrawal, unused credit, transfers outside the EU, retention). Still a draft until a professional reviews it.

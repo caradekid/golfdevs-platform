@@ -1,13 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { DurationPrice, GroupPrice } from './pricing';
-import { and, asc, desc, eq, gt, inArray, lt, ne, sql, isNull, lte } from 'drizzle-orm';
-import {
-  addon, auditLog, booking, bookingItem, closure, credit, creditPack, discountCode, event, openingHours, payment, priceRule, resource, user, venue, venueLogo, venueMember, venuePhoto,
-} from '@/db/schema';
+import { and, asc, desc, eq, gt, inArray, lt, ne, sql, isNull, lte, like } from 'drizzle-orm';
+import { addon, auditLog, booking, bookingItem, closure, credit, creditPack, discountCode, event, openingHours, payment, priceRule, resource, user, venue, venueLogo, venueMember, venuePhoto, clientNote } from '@/db/schema';
 import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, cancelIn, carry, insert, locked, release, type Request, type Venue, type Tender } from './bookings';
 import { giveBack, spendOnCharge, spentOn, takeFor, activate } from './credit';
-import { addDays, euros, zonedToUtc, weekdayOf } from './time';
+import { addDays, euros, zonedToUtc, weekdayOf, NO_EMAIL } from './time';
 
 export type Role = 'owner' | 'staff';
 
@@ -106,8 +104,24 @@ export function weekLoad(v: Venue, actorId: string, monday: string, now = new Da
 }
 
 /** `pay`: collected at the venue, or a payment link for the customer. */
-export async function staffBook(v: Venue, actorId: string, customer: { email: string; name: string }, req: Request, now = new Date(), pay: 'venue' | 'link' | 'later' = 'venue', tender?: Tender) {
-  const account = await as(v, actorId, team, (tx) => accountFor(tx, customer.email, customer.name));
+export async function staffBook(v: Venue, actorId: string, customer: { email: string; name: string; phone?: string }, req: Request, now = new Date(), pay: 'venue' | 'link' | 'later' = 'venue', tender?: Tender) {
+  const phone = customer.phone?.trim() ?? '';
+  const anonymous = !customer.email.trim();
+  if (anonymous && pay === 'link') throw new BookingError('A payment link needs an email');
+  if (anonymous && !customer.name.trim()) throw new BookingError('A name or an email is needed');
+  const account = await as(v, actorId, team, async (tx) => {
+    // The same name and mobile calling again is the same person
+    const [known] = anonymous && phone
+      ? await tx.select({ email: user.email }).from(clientNote).innerJoin(user, eq(user.id, clientNote.userId))
+        .where(and(eq(clientNote.phone, phone), eq(user.name, customer.name.trim()), like(user.email, `%${NO_EMAIL}`)))
+      : [];
+    const found = await accountFor(tx, anonymous ? known?.email ?? `${randomUUID()}${NO_EMAIL}` : customer.email, customer.name);
+    if (phone) {
+      await tx.insert(clientNote).values({ venueId: v.id, userId: found.id, note: '', phone })
+        .onConflictDoUpdate({ target: [clientNote.venueId, clientNote.userId], set: { phone }, setWhere: isNull(clientNote.phone) });
+    }
+    return found;
+  });
   return locked(v, account.id, async (tx) => {
     await allow(tx, actorId, team);
     await release(tx, now);

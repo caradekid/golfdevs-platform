@@ -7,7 +7,7 @@ import { clientFile, clientList, whatsapp } from '@/lib/clients';
 import { creditOnBooking, packsOnSale } from '@/lib/credit';
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
-import { euros } from '@/lib/time';
+import { euros, hasEmail } from '@/lib/time';
 import { staffContext } from '../context';
 import ActionForm from '../form';
 import { PageHead, Sheet } from '../ui';
@@ -36,7 +36,7 @@ export default async function Clients({ params, searchParams }: Props) {
   const close = show ? `${base}?show=${show}` : base;
   const rows = all
     .filter((c) => (show === 'owing' ? c.owesCents > 0 : show === 'subscribers' ? !!c.plan : true))
-    .map((c) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, next: c.next && when(c.next), plan: c.plan, owes: c.owesCents ? euros(c.owesCents, t.locale) : undefined }));
+    .map((c) => ({ id: c.id, name: c.name, email: hasEmail(c.email) ? c.email : '', phone: c.phone, next: c.next && when(c.next), plan: c.plan, owes: c.owesCents ? euros(c.owesCents, t.locale) : undefined }));
   const filters = [
     { label: t('Everyone'), href: base, on: !show },
     { label: t('Owing money'), href: `${base}?show=owing`, on: show === 'owing' },
@@ -69,7 +69,7 @@ export default async function Clients({ params, searchParams }: Props) {
             <CloseLink className="close" href={close} escape aria-label={t('Close')}><X aria-hidden className="size-5" /></CloseLink>
             <div className="pr-10">
               <p className="m-0 break-all text-lg font-semibold">{file.name}</p>
-              {file.email !== file.name && <p className="m-0 break-all text-muted-foreground">{file.email}</p>}
+              {hasEmail(file.email) && file.email !== file.name && <p className="m-0 break-all text-muted-foreground">{file.email}</p>}
               {file.phone && (
                 <p className="m-0 flex flex-wrap items-center gap-x-3 text-muted-foreground">
                   {file.phone}<a href={whatsapp(file.phone)} target="_blank" rel="noreferrer" className="flex min-h-10 items-center">{t('Chat on WhatsApp')}</a>

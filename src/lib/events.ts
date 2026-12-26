@@ -4,7 +4,7 @@ import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, canCancel, cancelIn, HOLD_MINUTES, release, type Venue } from './bookings';
 import { covering } from './membership';
 import { as, log, owner, team, whole } from './staff';
-import { addDays, euros, zonedToUtc } from './time';
+import { addDays, euros, zonedToUtc, contact } from './time';
 
 export type Event = typeof event.$inferSelect;
 
@@ -35,12 +35,12 @@ function checked(input: Omit<NewEvent, 'perSignup'>) {
 
 /** Bookings on those simulators at those times, other than the event's own. */
 async function clashing(tx: Tx, resourceIds: string[] | null, dates: ReturnType<typeof sessions>, own?: string) {
-  const clashes = new Map<string, { startsAt: Date; eventId: string | null; sim: string; email: string }>();
+  const clashes = new Map<string, { startsAt: Date; eventId: string | null; sim: string; email: string; name: string }>();
   if (!resourceIds) return clashes;
   const closed = await tx.select().from(closure).where(inArray(closure.day, dates.map((d) => d.day)));
   if (closed.length) throw new BookingError('The venue is closed on {days}', { days: closed.map((c) => c.day).join(', ') });
   for (const d of dates) {
-    const hits = await tx.select({ id: booking.id, startsAt: booking.startsAt, eventId: booking.eventId, sim: resource.name, email: user.email })
+    const hits = await tx.select({ id: booking.id, startsAt: booking.startsAt, eventId: booking.eventId, sim: resource.name, email: user.email, name: user.name })
       .from(booking).innerJoin(resource, eq(resource.id, booking.resourceId)).innerJoin(user, eq(user.id, booking.userId))
       .where(and(inArray(booking.resourceId, resourceIds), ne(booking.status, 'cancelled'), lt(booking.startsAt, d.endsAt), gt(booking.endsAt, d.startsAt)));
     for (const hit of hits) if (!own || hit.eventId !== own) clashes.set(hit.id, hit);
@@ -49,7 +49,7 @@ async function clashing(tx: Tx, resourceIds: string[] | null, dates: ReturnType<
 }
 
 const listed = (v: Venue, clashes: Awaited<ReturnType<typeof clashing>>) => [...clashes.values()].map((c) =>
-  `${c.sim}, ${c.startsAt.toLocaleString('en-GB', { timeZone: v.timezone, dateStyle: 'short', timeStyle: 'short' })} (${c.email})`).join('; ');
+  `${c.sim}, ${c.startsAt.toLocaleString('en-GB', { timeZone: v.timezone, dateStyle: 'short', timeStyle: 'short' })} (${contact(c.email, c.name)})`).join('; ');
 
 /**
  * The event wins: clashing bookings are cancelled and refunded.

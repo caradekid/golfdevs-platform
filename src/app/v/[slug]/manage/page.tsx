@@ -5,7 +5,7 @@ import { getT } from '@/lib/i18n/server';
 import { clientFile } from '@/lib/clients';
 import { creditOnBooking } from '@/lib/credit';
 import { calendar, weekLoad } from '@/lib/staff';
-import { addDays, dayIn, dayLabel, euros, hhmm, person, weekdayOf, zonedToUtc } from '@/lib/time';
+import { addDays, dayIn, dayLabel, euros, hhmm, person, weekdayOf, zonedToUtc, hasEmail } from '@/lib/time';
 import CloseLink from '@/components/close-link';
 import More from '@/components/more';
 import { staffContext } from './context';
@@ -186,7 +186,12 @@ export default async function Calendar({ params, searchParams }: Props) {
               </>
             )}
             <input name="name" placeholder={t('Name')} aria-label={t('Name')} autoComplete="off" defaultValue={client?.name} required />
-            <input type="email" name="email" placeholder={t('Email')} aria-label={t('Email')} defaultValue={client?.email} required />
+            {client && !hasEmail(client.email) ? <input type="hidden" name="email" value={client.email} /> : (
+              <>
+                <input type="email" name="email" placeholder={t('Email (optional)')} aria-label={t('Email (optional)')} defaultValue={client?.email} />
+                {!client && <input type="tel" name="phone" placeholder={t('Mobile (optional)')} aria-label={t('Mobile (optional)')} autoComplete="off" />}
+              </>
+            )}
             <div className="w-full">
               <More label={t('Length, players and payment')}>
                 <label>{t('Length')}
@@ -196,7 +201,10 @@ export default async function Calendar({ params, searchParams }: Props) {
                 </label>
                 <label>{t('Players')} <input type="number" name="players" min={1} max={anyCell ? Math.max(...sims.map((r) => r.capacity)) : newSim.capacity} defaultValue={1} /></label>
                 <label>{t('Payment')}
-                  <select name="pay"><option value="cash">{t('Paid in cash')}</option><option value="card">{t('Paid by card')}</option><option value="link">{t('Send payment link')}</option></select>
+                  <select name="pay" defaultValue={venue.payAtVenue ? 'later' : 'cash'}>
+                    <option value="later">{t('Pay at the venue')}</option><option value="cash">{t('Paid in cash')}</option><option value="card">{t('Paid by card')}</option>
+                    {!venue.payAtVenue && <option value="link">{t('Send payment link')}</option>}
+                  </select>
                 </label>
               </More>
             </div>

@@ -61,7 +61,8 @@ Running locally: [README](../README.md).
 **Before a real venue uses it**
 - The first venue takes payment at the venue (Settings, "How players pay"). There, packs are sold at the desk, the
   team uses the credit when collecting, and event sign-ups are owed until collected; gift cards are not sold. The team
-  also needs an email to book for someone who phones.
+  can book someone who phones with just a name (and mobile); such a client cannot sign in, and if they later sign up
+  with an email it is a separate account.
 - Signing up a venue: [onboarding.md](onboarding.md).
 - A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).
 - Real payments: each venue's own Stripe account before charging, named in the privacy notice.

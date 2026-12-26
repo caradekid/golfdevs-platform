@@ -4,6 +4,8 @@ import type { Locale } from './i18n';
 
 /** With Resend configured, email is really sent. Without it, locally, it shows in the server console. */
 export async function sendMail(to: string, subject: string, content: Mail | string, locale: Locale = 'en') {
+  // Stand-ins for someone without an address, or a deleted account
+  if (to.endsWith('.invalid')) return;
   // A plain string (error alerts) gets the same design, with the subject as its title
   const mail = typeof content === 'string' ? { title: subject, text: content.split('\n') } : content;
   const body = typeof content === 'string' ? content : mailText(content, locale);

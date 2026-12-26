@@ -43,7 +43,7 @@ export default function List({ rows, filters, keep, total, selected }: { rows: R
         {hits.slice(0, shown).map((r) => (
           <Link key={r.id} href={`?${keep}client=${encodeURIComponent(r.id)}`} scroll={false}
             className={`${columns} border-b py-3 text-sm last:border-b-0 text-foreground no-underline ${r.id === selected ? 'bg-accent' : 'hover:bg-muted'}`}>
-            <span className="min-w-0"><strong className="block truncate">{r.name}</strong>{r.email !== r.name && <span className="block truncate text-muted-foreground">{r.email}</span>}</span>
+            <span className="min-w-0"><strong className="block truncate">{r.name}</strong>{r.email && r.email !== r.name && <span className="block truncate text-muted-foreground">{r.email}</span>}</span>
             <span className="hidden first-letter:uppercase md:block">{r.next}</span>
             <span className="hidden md:block">{r.plan}</span>
             {/* On a phone the empty cell keeps the arrow in its place */}
