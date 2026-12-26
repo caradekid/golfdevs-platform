@@ -21,7 +21,7 @@ import * as members from '@/lib/membership';
 import * as staff from '@/lib/staff';
 import { staffContext } from './context';
 
-export type State = { error?: string; ok?: boolean };
+export type State = { error?: string; ok?: boolean; message?: string };
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? '');
 const num = (f: FormData, k: string) => (text(f, k) === '' ? NaN : Number(text(f, k)));
@@ -43,6 +43,7 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
   });
   const tender = () => (['cash', 'card'] as const).find((w) => w === text(f, 'tender') || w === text(f, 'pay'));
   let next: string | undefined;
+  let message: string | undefined;
   try {
     switch (op) {
       case 'book': {
@@ -274,6 +275,17 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
       case 'member':
         await staff.setMember(venue, user.id, text(f, 'email'), text(f, 'role') as staff.Role | 'player');
         break;
+      case 'business':
+        await staff.saveBusiness(venue, user.id, {
+          legalName: text(f, 'legalName'), taxId: text(f, 'taxId'), legalAddress: text(f, 'legalAddress'), contactEmail: text(f, 'contactEmail'),
+        });
+        break;
+      case 'importClients': {
+        const { added, skipped } = await clients.importClients(venue, user.id, text(f, 'rows'));
+        const t = await getT();
+        message = [t('Clients imported: {count}', { count: added }), skipped ? t('Lines without a valid email: {count}', { count: skipped }) : ''].filter(Boolean).join('. ');
+        break;
+      }
       case 'approve':
         await approve(venue, user.id, id);
         break;
@@ -291,5 +303,5 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
   sendSalesSoon(venue);
   revalidatePath(`/v/${slug}`, 'layout');
   if (next) redirect(next);
-  return { ok: true };
+  return { ok: true, message };
 }

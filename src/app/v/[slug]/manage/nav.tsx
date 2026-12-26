@@ -1,12 +1,12 @@
 'use client';
 
-import { CalendarDays, CalendarOff, ClipboardCheck, Contact, CreditCard, Receipt, ExternalLink, History, LayoutDashboard, Menu, Plug, Repeat, Settings, Tag, Trophy, Users, X } from 'lucide-react';
+import { CalendarDays, CalendarOff, ClipboardCheck, Contact, CreditCard, Receipt, ExternalLink, History, LayoutDashboard, Link2, ListChecks, Menu, Plug, Repeat, Settings, Tag, Trophy, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef } from 'react';
 import { useT } from '@/lib/i18n/client';
 
-const ICONS = { approvals: ClipboardCheck, calendar: CalendarDays, till: Receipt, clients: Contact, closures: CalendarOff, subscriptions: CreditCard, history: History, dashboard: LayoutDashboard, integrations: Plug, groups: Repeat, settings: Settings, offers: Tag, events: Trophy, team: Users };
+const ICONS = { setup: ListChecks, link: Link2, approvals: ClipboardCheck, calendar: CalendarDays, till: Receipt, clients: Contact, closures: CalendarOff, subscriptions: CreditCard, history: History, dashboard: LayoutDashboard, integrations: Plug, groups: Repeat, settings: Settings, offers: Tag, events: Trophy, team: Users };
 export type Item = { href: string; label: string; icon: keyof typeof ICONS; also?: string };
 
 type Props = { brand: React.ReactNode; groups: Item[][]; site: string };

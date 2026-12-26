@@ -461,6 +461,17 @@ export function saveAddress(v: Venue, actorId: string, address: string) {
   });
 }
 
+export function saveBusiness(v: Venue, actorId: string, input: { legalName: string; taxId: string; legalAddress: string; contactEmail: string }) {
+  const short = (value: string, max: number) => value.trim().slice(0, max) || null;
+  return as(v, actorId, owner, async (tx) => {
+    await tx.update(venue).set({
+      legalName: short(input.legalName, 120), taxId: short(input.taxId, 20), legalAddress: short(input.legalAddress, 200),
+      contactEmail: input.contactEmail.trim() ? emailOf(input.contactEmail) : null,
+    }).where(eq(venue.id, v.id));
+    await log(tx, v, actorId, 'Business details changed', '');
+  });
+}
+
 /** `data` is a JPEG in base64; null takes the picture away. */
 export function savePicture(v: Venue, actorId: string, kind: 'photo' | 'logo', data: string | null) {
   const table = kind === 'logo' ? venueLogo : venuePhoto;
