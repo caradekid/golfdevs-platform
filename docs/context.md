@@ -33,15 +33,7 @@ Existing bookings do not change. The calculation is in `src/lib/pricing.ts`.
 
 ## Where things are
 
-| Path | What is there |
-| --- | --- |
-| `src/app/v/[slug]/` | player screens; `manage/` holds the team's |
-| `src/lib/` | business rules (bookings, payments, members, figures); `staff.ts` checks the role on every operation |
-| `src/db/`, `drizzle/` | schema and migrations |
-| `src/app/api/mcp/`, `src/lib/mcp-data.ts` | assistant connection ([mcp.md](mcp.md)) |
-| `tests/` | automated tests |
-
-Running locally: [README](../README.md).
+[architecture.md](architecture.md). Running locally: [README](../README.md).
 
 ## Technical rules that must not be broken
 
