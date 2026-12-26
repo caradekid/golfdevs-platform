@@ -32,6 +32,10 @@ To publish it: [docs/deploy.md](docs/deploy.md).
 Every query on a venue's data goes through `withVenue` (src/db/tenant.ts).
 The application uses the `golf_app` role, which does not own the tables and therefore cannot bypass RLS.
 
+## Developer guides
+
+How it is built, how to add an integration, how to publish it: [docs/](docs/README.md).
+
 ## Contributing
 
 Found a problem or have an idea? Open an issue. To send code, see [CONTRIBUTING.md](CONTRIBUTING.md); for a security
