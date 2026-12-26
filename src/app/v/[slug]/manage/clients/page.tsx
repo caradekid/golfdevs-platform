@@ -76,6 +76,9 @@ export default async function Clients({ params, searchParams }: Props) {
               )}
             </div>
 
+            {/* Collecting what is owed comes first when there is something */}
+            <Link className={`btn ${file.debts.length ? '' : 'btn-primary'}`} href={`/v/${slug}/manage?new=any&for=${encodeURIComponent(file.id)}`}>{t('Book for this client')}</Link>
+
             {file.debts.length > 0 && (
               <div>
                 <h2 className="!mt-0 text-destructive">{t('Owes {amount}', { amount: euros(file.debts.reduce((sum, d) => sum + d.cents, 0), t.locale) })}</h2>
@@ -121,8 +124,6 @@ export default async function Clients({ params, searchParams }: Props) {
               <label>{t('Mobile')}<input key={file.phone} type="tel" name="phone" defaultValue={file.phone} maxLength={20} autoComplete="off" /></label>
               <label>{t('Team note')}<textarea name="note" rows={3} maxLength={1000} defaultValue={file.note} placeholder={t('Only the venue team sees it')} /></label>
             </ActionForm>
-
-            <Link className="btn self-start" href={`/v/${slug}/manage?for=${encodeURIComponent(file.id)}`}>{t('Book for this client')}</Link>
           </section>
         </>
       )}

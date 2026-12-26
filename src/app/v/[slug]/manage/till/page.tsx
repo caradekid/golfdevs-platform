@@ -35,7 +35,7 @@ export default async function Till({ params, searchParams }: Props) {
   const name = (l: Line) => (person(l.email) === l.email ? l.name : t('deleted account'));
   const what = (l: Line) => (l.kind === 'fee' ? t('Subscription fee') : l.kind === 'pack' ? t('Pack') : l.kind === 'event' ? t('Event sign-up') : l.kind === 'extra' ? t('Extra, {name}', { name: l.extra! })
     : l.simulator ? t('Booking, {simulator}', { simulator: l.simulator }) : t('Booking'));
-  const ways: Record<How, string> = { cash: t('Cash'), card: t('Card at venue'), venue: t('At venue'), online: t('Online') };
+  const ways: Record<How, string> = { cash: t('Cash'), card: t('Card'), venue: t('Not recorded'), online: t('Online') };
   const split = (Object.keys(ways) as How[]).map((how) => ({ label: ways[how], cents: total(paid.filter((l) => l.how === how)) })).filter((s) => s.cents > 0);
 
   const row = (l: Line) => (
