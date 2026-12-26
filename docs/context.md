@@ -7,7 +7,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Code and documents are in English. Screens and emails come in English, Spanish, Catalan and Galician: the browser's
   language unless the person picks another, English otherwise. The English sentence is the key (`src/lib/i18n/`); a test
   fails if a sentence has no translation. What venues write is not translated, nor are history entries, exports or alerts.
-  Catalan, Galician and the privacy text still need review by a native speaker.
+  Catalan, Galician and the privacy text still need review by a native speaker (the two languages have only had an AI pass).
 - One branch and one pull request per change. Each one that changes the app raises the version in `package.json` and adds
   its entry to [CHANGELOG.md](../CHANGELOG.md); merging publishes the release.
 

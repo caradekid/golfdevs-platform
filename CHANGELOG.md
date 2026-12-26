@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.4.5
+
+- Catalan and Galician: one word for a pack, a venue, a payment and redeeming; buttons worded the same way.
+- Spanish: "local" and "correo" everywhere; "Copiado" after copying a link or a code.
+
 ## 0.4.4
 
 - Booking: a single price is said once, free slots are blank, and four simulators fit on a phone.
