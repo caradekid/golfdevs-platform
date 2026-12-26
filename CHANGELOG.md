@@ -2,6 +2,12 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.8.0
+
+- At venues that take payment there: players sign up to paid events and the team collects them at the till; packs are bought at the desk.
+- When collecting a booking, the team can use the player’s credit.
+- Fixed: the calendar had lost "Mark as paid at venue" at those venues.
+
 ## 0.7.0
 
 - Each venue chooses how players pay. At the venue: players book without a card and pay when they arrive; nothing is sold online.

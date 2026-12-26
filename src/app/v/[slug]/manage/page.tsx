@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import { getT } from '@/lib/i18n/server';
 import { clientFile } from '@/lib/clients';
+import { creditOnBooking } from '@/lib/credit';
 import { calendar, weekLoad } from '@/lib/staff';
 import { addDays, dayIn, dayLabel, euros, hhmm, person, weekdayOf, zonedToUtc } from '@/lib/time';
 import CloseLink from '@/components/close-link';
@@ -108,10 +109,10 @@ export default async function Calendar({ params, searchParams }: Props) {
               <input type="hidden" name="value" value={selected.noShow ? 'no' : 'yes'} />
             </ActionForm>
           )}
-          {!venue.payAtVenue && selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
+          {selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
             <ActionForm slug={slug} op="paid" submit={t('Mark as paid at venue')}>
               <input type="hidden" name="id" value={selected.id} />
-              <Tender t={t} />
+              <Tender t={t} credit={await creditOnBooking(venue, selected.id)} />
             </ActionForm>
           )}
           {selected.status === 'confirmed' && data.addons.length > 0 && (
@@ -125,7 +126,7 @@ export default async function Calendar({ params, searchParams }: Props) {
           )}
           <More label={t('Details')}>
             <p className="m-0">{t(person(selected.email))}<br />{t('Players: {count}', { count: selected.players })}{extrasOf(selected.id) && <><br />{t('Extras: {list}', { list: extrasOf(selected.id) })}</>}</p>
-            {selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
+            {!venue.payAtVenue && selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
               <p className="m-0 break-all">{t('Payment link:')} <Link href={`/v/${slug}/pay/${selected.paymentId}`}>/v/{slug}/pay/{selected.paymentId}</Link></p>
             )}
           </More>

@@ -5,7 +5,7 @@ import More from '@/components/more';
 import Pending from '@/components/pending';
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
-import { packsOnSale } from '@/lib/credit';
+import { creditOnBooking, packsOnSale } from '@/lib/credit';
 import { dayTill, type How, type Line } from '@/lib/till';
 import { addDays, dayIn, dayLabel, euros, person } from '@/lib/time';
 import { staffContext } from '../context';
@@ -30,6 +30,7 @@ export default async function Till({ params, searchParams }: Props) {
   const packs = await packsOnSale(venue);
   const base = `/v/${slug}/manage/till?day=${day}`;
   const selected = [...due, ...paid].find((l) => l.id === query.payment);
+  const credit = selected && !selected.how && selected.kind === 'booking' ? await creditOnBooking(venue, selected.bookingId!) : 0;
   const time = (date: Date) => date.toLocaleTimeString(INTL[t.locale], { timeZone: venue.timezone, hour: '2-digit', minute: '2-digit' });
   const total = (lines: Line[]) => lines.reduce((sum, l) => sum + l.cents, 0);
   const name = (l: Line) => (person(l.email) === l.email ? l.name : t('deleted account'));
@@ -94,9 +95,9 @@ export default async function Till({ params, searchParams }: Props) {
             </div>
             <p className="m-0 text-3xl font-semibold">{euros(selected.cents, t.locale)}</p>
             {!selected.how ? (
-              <ActionForm slug={slug} op={selected.kind === 'fee' ? 'fee' : 'paid'} submit={t('Mark as paid')} className="stack">
-                <input type="hidden" name="id" value={selected.kind === 'fee' ? selected.id : selected.bookingId} />
-                <Tender t={t} />
+              <ActionForm slug={slug} op={selected.kind === 'fee' ? 'fee' : selected.kind === 'event' ? 'signup' : 'paid'} submit={t('Mark as paid')} className="stack">
+                <input type="hidden" name="id" value={selected.kind === 'booking' ? selected.bookingId : selected.id} />
+                <Tender t={t} credit={credit} />
               </ActionForm>
             ) : <p className="m-0 text-muted-foreground">{selected.refunded ? t('Refunded') : ways[selected.how]}</p>}
             {selected.bookingId && selected.bookingAt && <Link href={`/v/${slug}/manage?day=${dayIn(selected.bookingAt, venue.timezone)}&booking=${selected.bookingId}`}>{t('View booking')}</Link>}

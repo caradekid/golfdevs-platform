@@ -80,8 +80,11 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
       case 'contact':
         await clients.saveContact(venue, user.id, id, { note: text(f, 'note'), phone: text(f, 'phone') });
         break;
+      case 'signup':
+        await events.paySignup(venue, user.id, id, new Date(), tender());
+        break;
       case 'paid':
-        await staff.markPaid(venue, user.id, id, new Date(), tender());
+        await staff.markPaid(venue, user.id, id, new Date(), tender(), text(f, 'credit') === '1');
         break;
       case 'move': {
         const to = { resourceId: text(f, 'resourceId'), day: text(f, 'day'), startMin: minutes(text(f, 'time')) };

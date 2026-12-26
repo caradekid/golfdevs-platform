@@ -7,6 +7,7 @@ import { syncRefunds } from '@/lib/checkout';
 import { leave, signUp } from '@/lib/events';
 import { getT } from '@/lib/i18n/server';
 import { moneyBack, notifyTeam, safeMail, venueUrl } from '@/lib/notify';
+import { euros } from '@/lib/time';
 import { currentUser, venueBySlug } from '@/lib/venue';
 
 export type State = { error?: string };
@@ -18,8 +19,17 @@ export async function run(slug: string, op: 'join' | 'leave', id: string, _prev:
   let next: string | undefined;
   try {
     if (op === 'join') {
-      const { paymentId } = await signUp(venue, user.id, id, String(f.get('partner') ?? ''));
+      const { paymentId, owed } = await signUp(venue, user.id, id, String(f.get('partner') ?? ''));
       if (paymentId) next = `/v/${slug}/pay/${paymentId}`;
+      if (owed) {
+        await safeMail(user.email, (t) => ({
+          subject: t('Sign-up at {venue}', { venue: venue.name }),
+          venue: venue.name, title: t('You’re signed up'),
+          rows: [{ label: t('Event'), value: owed.event }, { label: t('To pay at the venue'), value: euros(owed.cents, t.locale) }],
+          button: { label: t('See events'), url: venueUrl(venue, '/events') },
+        }));
+        await notifyTeam(venue, 'New sign-up', (t) => [{ label: t('Event'), value: owed.event }, { label: t('Player'), value: user.email }]);
+      }
     } else {
       const gone = await leave(venue, user.id, id);
       await syncRefunds(venue);

@@ -408,4 +408,5 @@ export const manage: Messages = {
   'Inactive ({count})': ['Inactivos ({count})', 'Inactius ({count})', 'Inactivos ({count})'],
   'How players pay': ['Cómo pagan los jugadores', 'Com paguen els jugadors', 'Como pagan os xogadores'],
   'At the venue': ['En el local', 'Al local', 'No local'],
+  'Use their credit ({amount})': ['Usar su saldo ({amount})', 'Fer servir el seu saldo ({amount})', 'Usar o seu saldo ({amount})'],
 };

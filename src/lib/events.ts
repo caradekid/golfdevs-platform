@@ -1,10 +1,10 @@
-import { and, asc, eq, gt, inArray, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNotNull, lt, ne } from 'drizzle-orm';
 import { booking, closure, event, eventSignup, payment, resource, user, venueMember } from '@/db/schema';
 import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, canCancel, cancelIn, HOLD_MINUTES, release, type Venue } from './bookings';
 import { covering } from './membership';
 import { as, log, owner, team, whole } from './staff';
-import { addDays, zonedToUtc } from './time';
+import { addDays, euros, zonedToUtc } from './time';
 
 export type Event = typeof event.$inferSelect;
 
@@ -140,7 +140,7 @@ async function drop(tx: Tx, rows: { id: string; email: string }[], name: string)
 }
 
 const live = (tx: Tx, eventId: string) =>
-  tx.select({ id: eventSignup.id, userId: eventSignup.userId, partnerName: eventSignup.partnerName, status: eventSignup.status, email: user.email, paymentId: payment.id })
+  tx.select({ id: eventSignup.id, userId: eventSignup.userId, partnerName: eventSignup.partnerName, status: eventSignup.status, email: user.email, paymentId: payment.id, paymentStatus: payment.status })
     .from(eventSignup).innerJoin(user, eq(user.id, eventSignup.userId)).leftJoin(payment, eq(payment.signupId, eventSignup.id))
     .where(and(eq(eventSignup.eventId, eventId), ne(eventSignup.status, 'cancelled'))).orderBy(asc(eventSignup.createdAt));
 
@@ -192,18 +192,30 @@ export function signUp(v: Venue, userId: string, eventId: string, partner = '', 
     if (rows.length >= found.capacity) throw new BookingError('There are no places left');
 
     const paid = found.priceCents > 0;
-    if (paid && v.payAtVenue) throw new BookingError('Payments here are made at the venue');
+    const atVenue = paid && v.payAtVenue;
+    const held = paid && !atVenue;
     await tx.insert(venueMember).values({ venueId: v.id, userId, role: 'player' }).onConflictDoNothing();
     const [{ id }] = await tx.insert(eventSignup).values({
       venueId: v.id, eventId, userId, partnerName: found.perSignup === 2 ? partner.trim() : null,
-      status: paid ? 'pending' : 'confirmed', holdExpiresAt: paid ? new Date(now.getTime() + HOLD_MINUTES * 60_000) : null,
+      status: held ? 'pending' : 'confirmed', holdExpiresAt: held ? new Date(now.getTime() + HOLD_MINUTES * 60_000) : null,
     }).returning({ id: eventSignup.id });
     await log(tx, v, userId, 'Sign-up', found.name);
     if (!paid) return { paymentId: undefined };
     const [{ id: paymentId }] = await tx.insert(payment).values({
-      venueId: v.id, signupId: id, method: 'online', status: 'pending', amountCents: found.priceCents,
+      venueId: v.id, signupId: id, method: atVenue ? 'venue' : 'online', status: 'pending', amountCents: found.priceCents,
     }).returning({ id: payment.id });
-    return { paymentId };
+    // Owed at the venue: there is nothing to pay on the site
+    return atVenue ? { paymentId: undefined, owed: { event: found.name, cents: found.priceCents } } : { paymentId };
+  });
+}
+
+/** Collected at the desk. */
+export function paySignup(v: Venue, actorId: string, paymentId: string, now = new Date(), tender?: 'cash' | 'card') {
+  return as(v, actorId, team, async (tx) => {
+    const [done] = await tx.update(payment).set({ status: 'paid', method: 'venue', paidAt: now, tender })
+      .where(and(eq(payment.id, paymentId), isNotNull(payment.signupId), eq(payment.status, 'pending'))).returning();
+    if (!done) throw new BookingError('There is nothing to collect for that sign-up');
+    await log(tx, v, actorId, 'Collected at the venue', euros(done.amountCents));
   });
 }
 

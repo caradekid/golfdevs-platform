@@ -6,14 +6,14 @@ import Pending from '@/components/pending';
 import { useT } from '@/lib/i18n/client';
 
 /** What the venue offers, always in sight. */
-export default function VenueTabs({ slug, packs }: { slug: string; packs: boolean }) {
+export default function VenueTabs({ slug }: { slug: string }) {
   const t = useT();
   const path = usePathname();
   const tabs = [
     { href: `/v/${slug}`, label: t('Book') },
     { href: `/v/${slug}/events`, label: t('Events and lessons') },
     { href: `/v/${slug}/members`, label: t('Subscriptions') },
-    ...(packs ? [{ href: `/v/${slug}/credit`, label: t('Packs') }] : []),
+    { href: `/v/${slug}/credit`, label: t('Packs') },
   ];
   return (
     <nav aria-label={t('Sections')} className="flex gap-4 overflow-x-auto [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden">

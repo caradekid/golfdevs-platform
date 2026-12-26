@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import Card from '@/components/card';
 import More from '@/components/more';
 import { GIFT_MAX, GIFT_MIN, giftsBought, packsOnSale, wallet } from '@/lib/credit';
@@ -15,7 +14,6 @@ export default async function Credit({ params, searchParams }: Props) {
   const { slug } = await params;
   const { redeemed } = await searchParams;
   const venue = await venueBySlug(slug);
-  if (venue.payAtVenue) notFound();
   const t = await getT();
   const user = await currentUser();
   const packs = await packsOnSale(venue);
@@ -39,6 +37,7 @@ export default async function Credit({ params, searchParams }: Props) {
           <div className="py-4 leading-snug">
             <span className="block text-2xl font-semibold">{euros(balance, t.locale)}</span>
             <span className="text-sm text-muted-foreground">{t('Your credit')}</span>
+            {venue.payAtVenue && <span className="block text-sm">{t('It is used when you pay at the venue.')}</span>}
           </div>
           <More label={t('Where it’s from and when it expires')}>
             {mine.map((c) => (
@@ -48,6 +47,7 @@ export default async function Credit({ params, searchParams }: Props) {
         </article>
       )}
 
+      {venue.payAtVenue && packs.length > 0 && <p className="mt-0 text-sm">{t('Buy packs at the venue.')}</p>}
       <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {packs.map((p) => (
         <Card
@@ -61,24 +61,26 @@ export default async function Credit({ params, searchParams }: Props) {
             <p className="m-0">{t('valid for {days} days', { days: p.validDays })}</p>
           </>}
         >
-          {user && <Form slug={slug} op="pack" submit={t('Buy pack')} primary={packs.length === 1}><input type="hidden" name="id" value={p.id} /></Form>}
+          {user && !venue.payAtVenue && <Form slug={slug} op="pack" submit={t('Buy pack')} primary={packs.length === 1}><input type="hidden" name="id" value={p.id} /></Form>}
         </Card>
       ))}
 
       </div>
       {user && (
         <div className="mt-6 border-b">
-          <More label={t('Gift credit')}>
-            <Form slug={slug} op="gift" submit={t('Buy gift card')}>
-              <label>{t('Amount (€)')} <input type="number" name="euros" min={GIFT_MIN / 100} max={GIFT_MAX / 100} defaultValue={50} required className="h-11 w-24" /></label>
-            </Form>
-            {gifts.map((g) => (
-              <p key={g.id} className="m-0">
-                <strong className="mr-3">{g.code}</strong>{euros(g.valueCents, t.locale)}<br />
-                <span className="text-muted-foreground">{g.ownerId ? t('Redeemed') : t('Not redeemed, expires {date}', { date: day(g.expiresAt!) })}</span>
-              </p>
-            ))}
-          </More>
+          {!venue.payAtVenue && (
+            <More label={t('Gift credit')}>
+              <Form slug={slug} op="gift" submit={t('Buy gift card')}>
+                <label>{t('Amount (€)')} <input type="number" name="euros" min={GIFT_MIN / 100} max={GIFT_MAX / 100} defaultValue={50} required className="h-11 w-24" /></label>
+              </Form>
+              {gifts.map((g) => (
+                <p key={g.id} className="m-0">
+                  <strong className="mr-3">{g.code}</strong>{euros(g.valueCents, t.locale)}<br />
+                  <span className="text-muted-foreground">{g.ownerId ? t('Redeemed') : t('Not redeemed, expires {date}', { date: day(g.expiresAt!) })}</span>
+                </p>
+              ))}
+            </More>
+          )}
           <More label={t('Redeem a gift card')}>
             <Form slug={slug} op="redeem" submit={t('Redeem gift card')}>
               <input name="code" placeholder={t('Code')} required aria-label={t('Gift card code')} className="h-11" />

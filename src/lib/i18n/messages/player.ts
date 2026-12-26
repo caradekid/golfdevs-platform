@@ -190,5 +190,6 @@ export const player: Messages = {
   'Pay at the venue': ['Se paga en el local', 'Es paga al local', 'Págase no local'],
   '{amount} to pay at the venue': ['{amount} a pagar en el local', '{amount} a pagar al local', '{amount} a pagar no local'],
   'Subscribe at the venue.': ['Suscríbete en el local.', 'Subscriu-te al local.', 'Subscríbete no local.'],
-  'Sign up at the venue': ['Apúntate en el local', 'Apunta’t al local', 'Apúntate no local'],
+  'Buy packs at the venue.': ['Los bonos se compran en el local.', 'Els bons es compren al local.', 'Os bonos cómpranse no local.'],
+  'It is used when you pay at the venue.': ['Se descuenta al pagar en el local.', 'Es descompta en pagar al local.', 'Descóntase ao pagar no local.'],
 };

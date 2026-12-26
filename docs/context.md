@@ -59,8 +59,8 @@ Running locally: [README](../README.md).
 ## What is left
 
 **Before a real venue uses it**
-- The first venue takes payment at the venue (Settings, "How players pay"). There, packs are not offered and paid
-  events cannot be signed up to: credit can only be spent online, and the till does not collect sign-ups. The team
+- The first venue takes payment at the venue (Settings, "How players pay"). There, packs are sold at the desk, the
+  team uses the credit when collecting, and event sign-ups are owed until collected; gift cards are not sold. The team
   also needs an email to book for someone who phones.
 - Signing up a venue: [onboarding.md](onboarding.md).
 - A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).

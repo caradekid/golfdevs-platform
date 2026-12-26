@@ -4,7 +4,7 @@ import CloseLink from '@/components/close-link';
 import Pending from '@/components/pending';
 import More from '@/components/more';
 import { clientFile, clientList, whatsapp } from '@/lib/clients';
-import { packsOnSale } from '@/lib/credit';
+import { creditOnBooking, packsOnSale } from '@/lib/credit';
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
 import { euros } from '@/lib/time';
@@ -26,6 +26,7 @@ export default async function Clients({ params, searchParams }: Props) {
   const all = await clientList(venue, user.id);
   const packs = await packsOnSale(venue);
   const file = query.client ? await clientFile(venue, user.id, query.client) : null;
+  const credits = new Map(await Promise.all((file?.debts ?? []).filter((d) => d.kind === 'booking').map(async (d) => [d.id, await creditOnBooking(venue, d.id)] as const)));
 
   const when = (date: Date) => date.toLocaleString(INTL[t.locale], { timeZone: venue.timezone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const day = (date: Date) => date.toLocaleDateString(INTL[t.locale], { timeZone: venue.timezone, day: 'numeric', month: 'long' });
@@ -83,10 +84,10 @@ export default async function Clients({ params, searchParams }: Props) {
               <div>
                 <h2 className="!mt-0 text-destructive">{t('Owes {amount}', { amount: euros(file.debts.reduce((sum, d) => sum + d.cents, 0), t.locale) })}</h2>
                 {file.debts.map((d, i) => (
-                  <ActionForm key={d.id} slug={slug} op={d.kind === 'fee' ? 'fee' : 'paid'} submit={t('Mark as paid at venue')} primary={i === 0} className="item">
+                  <ActionForm key={d.id} slug={slug} op={d.kind === 'fee' ? 'fee' : d.kind === 'event' ? 'signup' : 'paid'} submit={t('Mark as paid at venue')} primary={i === 0} className="item">
                     <input type="hidden" name="id" value={d.id} />
-                    <span>{d.kind === 'fee' ? t('Fee for {date}', { date: day(d.at) }) : <span className="first-letter:uppercase">{when(d.at)}</span>}<span className="block text-muted-foreground">{euros(d.cents, t.locale)}</span></span>
-                    <Tender t={t} />
+                    <span>{d.kind === 'fee' ? t('Fee for {date}', { date: day(d.at) }) : d.kind === 'event' ? t('Event sign-up') : <span className="first-letter:uppercase">{when(d.at)}</span>}<span className="block text-muted-foreground">{euros(d.cents, t.locale)}</span></span>
+                    <Tender t={t} credit={d.kind === 'booking' ? credits.get(d.id) : 0} />
                   </ActionForm>
                 ))}
               </div>
