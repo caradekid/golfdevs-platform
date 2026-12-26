@@ -3,21 +3,25 @@ import VenueAvatar from '@/components/venue-avatar';
 import { venueLogo } from '@/db/schema';
 import { withVenue } from '@/db/tenant';
 import { getT } from '@/lib/i18n/server';
+import { proposals } from '@/lib/mcp-write';
 import { staffContext } from './context';
 import Nav, { type Item } from './nav';
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { venue, role } = await staffContext(slug);
+  const { venue, role, user } = await staffContext(slug);
   const t = await getT();
   const logo = await withVenue(venue.id, async (tx) => (await tx.select({ updatedAt: venueLogo.updatedAt }).from(venueLogo).where(eq(venueLogo.venueId, venue.id)))[0]);
   const base = `/v/${slug}/manage`;
+  const waiting = (await proposals(venue, user.id)).length;
   const owner = role === 'owner';
   // Daily work, what is sold, how the venue is run
   const groups: Item[][] = [
     [
       ...(owner ? [{ href: `${base}/dashboard`, label: t('Dashboard'), icon: 'dashboard' as const }] : []),
       { href: base, label: t('Calendar'), icon: 'calendar' },
+      // Only there when there is something to say yes or no to
+      ...(waiting ? [{ href: `${base}/approvals`, label: `${t('Approvals')} (${waiting})`, icon: 'approvals' as const }] : []),
       { href: `${base}/till`, label: t('Till'), icon: 'till' },
       { href: `${base}/clients`, label: t('Clients'), icon: 'clients' },
       { href: `${base}/groups`, label: t('Groups & series'), icon: 'groups' },

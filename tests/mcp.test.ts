@@ -4,11 +4,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pool } from '@/db/client';
-import { auditLog, booking, closure, moneyEntry, oauthClient, oauthConsent, openingHours, payment, priceRule, resource, user, venue, venueMember } from '@/db/schema';
+import { auditLog, booking, closure, moneyEntry, proposal, oauthClient, oauthConsent, openingHours, payment, priceRule, resource, user, venue, venueMember } from '@/db/schema';
 import { connectedApps, disconnect, consentFor } from '@/lib/apps';
 import type { Venue } from '@/lib/bookings';
 import { calendarFor, freeSlots, monthReport, myVenues } from '@/lib/mcp-data';
-import { change } from '@/lib/mcp-write';
+import { approve, change, discard, proposals } from '@/lib/mcp-write';
+import { exportData } from '@/lib/account';
+import { cleanUp } from '@/lib/cleanup';
 import { history, staffBook } from '@/lib/staff';
 
 const admin = new Client({ connectionString: process.env.DATABASE_URL_ADMIN });
@@ -24,7 +26,7 @@ async function wipe() {
   const [old] = await a().select().from(venue).where(eq(venue.slug, 'test-mcp'));
   if (old) {
     await a().delete(moneyEntry).where(eq(moneyEntry.venueId, old.id));
-    for (const table of [auditLog, payment, booking, closure, venueMember, resource]) await a().delete(table).where(eq(table.venueId, old.id));
+    for (const table of [proposal, auditLog, payment, booking, closure, venueMember, resource]) await a().delete(table).where(eq(table.venueId, old.id));
     await a().delete(venue).where(eq(venue.id, old.id));
   }
   await a().delete(user).where(inArray(user.id, Object.values(ids)));
@@ -76,50 +78,88 @@ describe('what an LLM can read', () => {
 
   const actor = (userId = ids.staff) => ({ userId, app: { id: 'mcp-client', name: 'Test assistant' } });
   const request = () => ({ venue: 'test-mcp', day, time: '13:00', simulator: 's1', players: 2, customer_email: 'customer@mcp.test' });
+  const waiting = () => proposals(v, ids.boss, now);
+  const bookings = async (on = day) => (await calendarFor(ids.staff, 'test-mcp', on)).bookings;
   const done = async (name: Parameters<typeof change>[1], args: Record<string, unknown>) => {
-    const first = await change(actor(), name, args, now);
-    return change(actor(), name, { ...args, code: (first as { code: string }).code }, now);
+    await change(actor(), name, args, now);
+    await approve(v, ids.boss, (await waiting()).at(-1)!.id, now);
   };
 
-  it('the first call only says what would happen', async () => {
-    const first = await change(actor(), 'book', request(), now);
-    expect(first).toMatchObject({ not_done: true });
-    expect((await calendarFor(ids.staff, 'test-mcp', day)).bookings).toHaveLength(1);
+  it('asking changes nothing: it leaves one proposal, however often it is asked', async () => {
+    expect(await change(actor(), 'book', request(), now)).toMatchObject({ not_done: true });
+    await change(actor(), 'book', request(), now);
+    expect(await bookings()).toHaveLength(1);
+    expect(await waiting()).toMatchObject([{ change: 'book', app: 'Test assistant', details: { sim: 'S1', who: 'customer@mcp.test' } }]);
   });
 
-  it('the code is only valid for that change and that person', async () => {
-    const { code } = (await change(actor(), 'book', request(), now)) as { code: string };
-    await expect(change(actor(), 'book', { ...request(), time: '12:00', code }, now)).rejects.toThrow(/code/);
-    await expect(change(actor(ids.boss), 'book', { ...request(), code }, now)).rejects.toThrow(/code/);
-    await expect(change(actor(), 'book', { ...request(), code }, new Date(now.getTime() + 11 * 60_000))).rejects.toThrow(/code/);
+  it('only the team sees it and answers it, and it lapses after a day', async () => {
+    const [{ id }] = await waiting();
+    await expect(proposals(v, ids.player, now)).rejects.toThrow(/permission/);
+    await expect(approve(v, ids.player, id, now)).rejects.toThrow(/permission/);
     await expect(change(actor(ids.player), 'book', request(), now)).rejects.toThrow(/access/);
+    const tomorrow = new Date(now.getTime() + 25 * 60 * 60_000);
+    expect(await proposals(v, ids.boss, tomorrow)).toEqual([]);
+    await expect(approve(v, ids.boss, id, tomorrow)).rejects.toThrow(/waiting/);
+    await discard(v, ids.staff, id, now);
+    expect(await waiting()).toEqual([]);
+    expect(await bookings()).toHaveLength(1);
   });
 
-  it('with a yes it books, moves and cancels, and the history says which assistant did it', async () => {
+  it('once approved it books, moves and cancels, and the history says which assistant asked', async () => {
+    const id = async (from: string) => (await bookings()).find((r) => r.from === from)!.id;
     await done('book', request());
-    const id = async (from: string) => (await calendarFor(ids.staff, 'test-mcp', day)).bookings.find((r) => r.from === from)!.id;
     await done('move', { venue: 'test-mcp', booking: await id('13:00'), day, time: '12:00' });
     await done('cancel', { venue: 'test-mcp', booking: await id('12:00') });
-    expect((await calendarFor(ids.staff, 'test-mcp', day)).bookings).toHaveLength(1);
+    expect(await bookings()).toHaveLength(1);
     const rows = await history(v, ids.boss);
     expect(rows.filter((r) => r.via === 'Test assistant').length).toBeGreaterThanOrEqual(3);
     expect(rows.some((r) => r.via === null)).toBe(true);
+    expect(await waiting()).toEqual([]);
   });
 
-  it('does not cancel what is paid, because it would refund money', async () => {
-    const [first] = (await calendarFor(ids.staff, 'test-mcp', day)).bookings;
-    // Already on the first call: it is never proposed
+  it('two approvals of the same proposal do it once', async () => {
+    await change(actor(), 'book', request(), now);
+    const [{ id }] = await waiting();
+    const results = await Promise.allSettled([approve(v, ids.boss, id, now), approve(v, ids.staff, id, now)]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(await bookings()).toHaveLength(2);
+    const [, made] = await bookings();
+    await done('cancel', { venue: 'test-mcp', booking: made.id });
+  });
+
+  it('never proposes cancelling what is paid, because it would refund money', async () => {
+    const [first] = await bookings();
     await expect(change(actor(), 'cancel', { venue: 'test-mcp', booking: first.id }, now)).rejects.toThrow(/returns money/);
-    expect((await calendarFor(ids.staff, 'test-mcp', day)).bookings).toHaveLength(1);
+    expect(await waiting()).toEqual([]);
   });
 
-  it('does not close a day with bookings, and closes and reopens a free one', async () => {
+  it('checks again on approval, and closes and reopens a free day', async () => {
     await expect(done('close_day', { venue: 'test-mcp', day })).rejects.toThrow(/bookings/);
+    // Refused, so it is still there to be discarded
+    const [{ id }] = await waiting();
+    await discard(v, ids.boss, id, now);
     const free = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(now.getTime() + 9 * 86_400_000));
     await done('close_day', { venue: 'test-mcp', day: free, reason: 'Works' });
     expect((await calendarFor(ids.staff, 'test-mcp', free)).closed).toBe('Works');
     await done('reopen_day', { venue: 'test-mcp', day: free });
     expect((await calendarFor(ids.staff, 'test-mcp', free)).closed).toBeNull();
+  });
+
+  it('a proposal is in the named person’s download, and is deleted once it lapses', async () => {
+    await change(actor(), 'book', request(), now);
+    const [customer] = await a().select().from(user).where(eq(user.email, 'customer@mcp.test'));
+    const data = await exportData(customer.id);
+    expect(data.venues.find((x) => x.venue === 'MCP')).toMatchObject({ proposals: [{ change: 'book' }] });
+    await cleanUp(new Date(now.getTime() + 25 * 60 * 60_000));
+    expect(await a().select().from(proposal).where(eq(proposal.venueId, v.id))).toEqual([]);
+  });
+
+  it('deleting an account takes the proposals that name the person', async () => {
+    await change(actor(), 'book', { ...request(), customer_email: 'gone@mcp.test' }, now);
+    await admin.query("insert into \"user\" (id, name, email) values ('mcp-gone', 'Gone', 'gone@mcp.test')");
+    await admin.query("select forget_user('mcp-gone')");
+    expect(await waiting()).toEqual([]);
+    await admin.query("delete from \"user\" where id = 'mcp-gone'");
   });
 
   it('disconnecting an app removes its permission', async () => {

@@ -118,8 +118,10 @@ GitHub then stores personal data (encrypted, in the United States): the privacy 
 
 - Privacy notice and terms reviewed ([privacy.md](privacy.md)).
 - Real payments: with `PAGOS_SIMULADOS` unset, today **it is not possible to pay online**.
-- An external monitor on `/api/health`: if the site or email go down completely, the error alert cannot get out.
-  The alert carries no customer data; the detail stays in the Vercel logs.
+- An external monitor on `/api/health`, set up: UptimeRobot free plan, every 30 minutes, alert by email to the owner.
+  It covers the outages in which the error alert cannot get out. Keep the interval: each check wakes the database, and
+  checking every 5 minutes would likely use up Neon's free compute hours. The alert carries no customer data; the detail
+  stays in the Vercel logs.
 - The real venue is signed up at `/new-venue`.
 
 ## Payments

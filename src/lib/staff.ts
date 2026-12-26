@@ -34,7 +34,7 @@ export const requireOwner = (v: Venue, actorId: string) => as(v, actorId, owner,
 export const log = (tx: Tx, v: Venue, actorId: string, action: string, detail: string) =>
   tx.insert(auditLog).values({ venueId: v.id, actorId, action, detail });
 
-const emailOf = (raw: string) => {
+export const emailOf = (raw: string) => {
   const email = raw.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BookingError('That email is not valid');
   return email;

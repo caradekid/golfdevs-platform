@@ -15,6 +15,7 @@ import * as events from '@/lib/events';
 import { euros } from '@/lib/time';
 import * as groups from '@/lib/groups';
 import * as links from '@/lib/integrations';
+import { approve, discard } from '@/lib/mcp-write';
 import { sendSalesSoon } from '@/lib/send-sales';
 import * as members from '@/lib/membership';
 import * as staff from '@/lib/staff';
@@ -272,6 +273,12 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
         break;
       case 'member':
         await staff.setMember(venue, user.id, text(f, 'email'), text(f, 'role') as staff.Role | 'player');
+        break;
+      case 'approve':
+        await approve(venue, user.id, id);
+        break;
+      case 'discard':
+        await discard(venue, user.id, id);
         break;
       default:
         return { error: (await getT())('Unknown action') };

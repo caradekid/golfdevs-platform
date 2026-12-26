@@ -19,6 +19,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
 - Integrations send each collected sale once, with no personal data; one file per tool
   ([README](../src/integrations/README.md)). MCP stays apart.
+- An assistant only proposes changes; a person on the team approves them in management ([mcp.md](mcp.md)).
 - Design: see [design.md](design.md).
 
 ## Rate rules
@@ -64,6 +65,8 @@ Running locally: [README](../README.md).
   points in square brackets: minimum age, withdrawal from subscriptions, refunds of unused credit and the safeguards of
   providers outside the EU. Before a real venue: its own legal name, tax ID and contact (there is no field for them yet)
   and the owner's `LEGAL_TAX_ID` and `LEGAL_ADDRESS`. Invoices go through the integrations.
+- Outage watch: UptimeRobot on `/api/health` is set up ([deploy.md](deploy.md)). DMARC is published for golfdevs.app, and
+  the owner's name and email show on `/privacy` and `/terms`.
 - Holded has only been tried against a fake: check with a real account whether prices are expected without VAT, the tax
   codes and whether receipts stay as drafts.
 
