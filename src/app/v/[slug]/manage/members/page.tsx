@@ -77,12 +77,18 @@ export default async function Members({ params, searchParams }: Props) {
 
         {role === 'owner' && (
           <Panel title={t('Plans')} action={<Link href={`${base}?plan=new`} scroll={false}>{t('+ Add plan')}</Link>}>
-            {data.plans.map((p) => (
-              <Line
-                key={p.id} href={`${base}?plan=${p.id}`} title={p.name} muted={!p.active}
-                sub={`${t('{price} a month', { price: euros(p.priceCents, t.locale) })}${p.active ? '' : ` ${t('(withdrawn)')}`}`}
-              />
+            {data.plans.filter((p) => p.active).map((p) => (
+              <Line key={p.id} href={`${base}?plan=${p.id}`} title={p.name} sub={t('{price} a month', { price: euros(p.priceCents, t.locale) })} />
             ))}
+            {data.plans.some((p) => !p.active) && (
+              <More label={t('Withdrawn ({count})', { count: data.plans.filter((p) => !p.active).length })}>
+                <div className="w-full">
+            {data.plans.filter((p) => !p.active).map((p) => (
+              <Line key={p.id} href={`${base}?plan=${p.id}`} title={p.name} muted sub={t('{price} a month', { price: euros(p.priceCents, t.locale) })} />
+            ))}
+                </div>
+              </More>
+            )}
           </Panel>
         )}
       </div>

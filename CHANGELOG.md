@@ -2,6 +2,12 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.4.3
+
+- Withdrawn plans, packs, extras and codes, and inactive simulators, are folded away.
+- Stripe is connected from "Integrations"; "Settings" starts with opening hours.
+- The dashboard shows three figures, and "Owes" only appears among clients when somebody owes.
+
 ## 0.4.2
 
 - The calendar has a "New booking" button, opens at the current time and shows "+" only under the pointer.

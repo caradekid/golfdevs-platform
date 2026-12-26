@@ -1,3 +1,4 @@
+import More from '@/components/more';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getT } from '@/lib/i18n/server';
@@ -57,19 +58,46 @@ export default async function Offers({ params, searchParams }: Props) {
       <PageHead title={t('Offers')} />
       <div className="panels">
         <Panel title={t('Credit packs')} action={add('pack', t('Add pack'))}>
-          {data.packs.map((p) => (
-            <Line key={p.id} href={`${base}?pack=${p.id}`} title={p.name} muted={!p.active} sub={`${packText(p)}${p.active ? '' : ` ${t('(withdrawn)')}`}`} />
+          {data.packs.filter((p) => p.active).map((p) => (
+            <Line key={p.id} href={`${base}?pack=${p.id}`} title={p.name} sub={`${packText(p)}`} />
           ))}
+          {data.packs.some((p) => !p.active) && (
+            <More label={t('Withdrawn ({count})', { count: data.packs.filter((p) => !p.active).length })}>
+              <div className="w-full">
+          {data.packs.filter((p) => !p.active).map((p) => (
+            <Line key={p.id} href={`${base}?pack=${p.id}`} title={p.name} muted sub={`${packText(p)}`} />
+          ))}
+              </div>
+            </More>
+          )}
         </Panel>
         <Panel title={t('Booking extras')} action={add('extra', t('Add extra'))}>
-          {data.addons.map((a) => (
-            <Line key={a.id} href={`${base}?extra=${a.id}`} title={a.name} muted={!a.active} sub={`${euros(a.priceCents, t.locale)}${a.active ? '' : ` ${t('(withdrawn)')}`}`} />
+          {data.addons.filter((a) => a.active).map((a) => (
+            <Line key={a.id} href={`${base}?extra=${a.id}`} title={a.name} sub={`${euros(a.priceCents, t.locale)}`} />
           ))}
+          {data.addons.some((a) => !a.active) && (
+            <More label={t('Withdrawn ({count})', { count: data.addons.filter((a) => !a.active).length })}>
+              <div className="w-full">
+          {data.addons.filter((a) => !a.active).map((a) => (
+            <Line key={a.id} href={`${base}?extra=${a.id}`} title={a.name} muted sub={`${euros(a.priceCents, t.locale)}`} />
+          ))}
+              </div>
+            </More>
+          )}
         </Panel>
         <Panel title={t('Discount codes')} action={add('code', t('Add code'))}>
-          {data.codes.map((c) => (
-            <Line key={c.id} href={`${base}?code=${c.id}`} title={c.code} muted={!c.active} sub={`${discount(c)}, ${uses(c)}${c.active ? '' : ` ${t('(inactive)')}`}`} />
+          {data.codes.filter((c) => c.active).map((c) => (
+            <Line key={c.id} href={`${base}?code=${c.id}`} title={c.code} sub={`${discount(c)}, ${uses(c)}`} />
           ))}
+          {data.codes.some((c) => !c.active) && (
+            <More label={t('Inactive ({count})', { count: data.codes.filter((c) => !c.active).length })}>
+              <div className="w-full">
+          {data.codes.filter((c) => !c.active).map((c) => (
+            <Line key={c.id} href={`${base}?code=${c.id}`} title={c.code} muted sub={`${discount(c)}, ${uses(c)}`} />
+          ))}
+              </div>
+            </More>
+          )}
         </Panel>
       </div>
 

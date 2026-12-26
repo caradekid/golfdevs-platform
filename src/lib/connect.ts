@@ -30,7 +30,7 @@ export async function connectStripe(v: Venue, actorId: string, email: string) {
     await log(tx, v, actorId, 'Stripe account created', made.id);
     return made.id;
   });
-  const back = `${process.env.BETTER_AUTH_URL}/v/${v.slug}/manage/settings`;
+  const back = `${process.env.BETTER_AUTH_URL}/v/${v.slug}/manage/integrations/stripe`;
   const link = await stripeV2<{ url: string }>('core/account_links', {
     account, use_case: { type: 'account_onboarding', account_onboarding: { return_url: back, refresh_url: back } },
   }).catch(unreachable);

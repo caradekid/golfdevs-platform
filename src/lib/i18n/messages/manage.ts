@@ -264,8 +264,6 @@ export const manage: Messages = {
   '{busy} h of {open}, to date': ['{busy} h de {open}, hasta hoy', '{busy} h de {open}, fins avui', '{busy} h de {open}, ata hoxe'],
   '{busy} h of {open}': ['{busy} h de {open}', '{busy} h de {open}', '{busy} h de {open}'],
   'Bookings': ['Reservas', 'Reserves', 'Reservas'],
-  '1 cancelled or expired unpaid': ['1 cancelada o caducada sin pagar', '1 cancel·lada o caducada sense pagar', '1 cancelada ou caducada sen pagar'],
-  '{count} cancelled or expired unpaid': ['{count} canceladas o caducadas sin pagar', '{count} cancel·lades o caducades sense pagar', '{count} canceladas ou caducadas sen pagar'],
   'Subscribers now': ['Suscriptores ahora', 'Subscriptors ara', 'Subscritores agora'],
   '{joined} joined, {left} left this month': ['Altas: {joined}, bajas: {left} este mes', 'Altes: {joined}, baixes: {left} aquest mes', 'Altas: {joined}, baixas: {left} este mes'],
   'Revenue': ['Ingresos', 'Ingressos', 'Ingresos'],
@@ -356,7 +354,6 @@ export const manage: Messages = {
   'If there are bookings at those times, cancel and refund them': ['Si hay reservas a esas horas, cancelarlas y devolverlas', 'Si hi ha reserves a aquestes hores, cancel·la-les i retorna-les', 'Se hai reservas a esas horas, cancelalas e devolvelas'],
   'View venue page': ['Ver página del club', 'Veure la pàgina del club', 'Ver páxina do club'],
   'Subscribers': ['Suscriptores', 'Subscriptors', 'Subscritores'],
-  'Card payments': ['Cobros con tarjeta', 'Cobraments amb targeta', 'Cobros con tarxeta'],
   'Connected: online payments go to your Stripe account.': ['Conectado: los pagos online llegan a tu cuenta de Stripe.', 'Connectat: els pagaments en línia arriben al teu compte de Stripe.', 'Conectado: os pagos en liña chegan á túa conta de Stripe.'],
   'Connect Stripe': ['Conectar Stripe', 'Connectar Stripe', 'Conectar Stripe'],
   'Finish in Stripe': ['Terminar en Stripe', 'Acabar a Stripe', 'Rematar en Stripe'],
@@ -407,4 +404,6 @@ export const manage: Messages = {
   'Group or weekly booking': ['Reserva de grupo o semanal', 'Reserva de grup o setmanal', 'Reserva de grupo ou semanal'],
   'If any slot is taken, nothing is booked.': ['Si algún hueco está ocupado, no se reserva nada.', 'Si algun forat està ocupat, no es reserva res.', 'Se algún oco está ocupado, non se reserva nada.'],
   'Not recorded': ['Sin anotar', 'Sense anotar', 'Sen anotar'],
+  'Withdrawn ({count})': ['Retirados ({count})', 'Retirats ({count})', 'Retirados ({count})'],
+  'Inactive ({count})': ['Inactivos ({count})', 'Inactius ({count})', 'Inactivos ({count})'],
 };

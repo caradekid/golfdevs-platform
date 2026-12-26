@@ -31,7 +31,7 @@ export default async function Integrations({ params }: { params: Promise<{ slug:
       {owner && stripeKey() && (
         <section className={section}>
           <h2 className={title}>{t('Payments')}</h2>
-          <Row href={`${base}/settings`} logo="/integrations/stripe.png" name="Stripe"
+          <Row href={`${base}/integrations/stripe`} logo="/integrations/stripe.png" name="Stripe"
             text={t('Charges online, into your account')} state={venue.stripeReady ? t('Connected') : undefined} />
         </section>
       )}
