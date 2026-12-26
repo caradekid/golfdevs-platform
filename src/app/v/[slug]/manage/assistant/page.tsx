@@ -49,7 +49,7 @@ export default async function Assistant({ params }: { params: Promise<{ slug: st
             <p className="m-0">{t('Nothing changes until someone on the team approves it under “Approvals”. The history shows which assistant asked.')}</p>
           </More>
           <More label={t('Disconnect')}>
-            <p className="m-0">{before}<Link href="/account">{t('Your data')}</Link>{after}</p>
+            <p className="m-0">{before}<Link href={`/v/${slug}/manage/account`}>{t('Your account')}</Link>{after}</p>
           </More>
         </div>
       </article>

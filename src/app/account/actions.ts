@@ -31,15 +31,32 @@ export async function remove(_prev: State, form: FormData): Promise<State> {
   redirect('/?deleted=1');
 }
 
+export async function signOut() {
+  await auth.api.signOut({ headers: await headers() });
+  // Nothing rendered while signed in stays around
+  revalidatePath('/', 'layout');
+  redirect('/sign-in');
+}
+
+export async function signOutElsewhere() {
+  await auth.api.revokeOtherSessions({ headers: await headers() });
+  revalidatePath('/', 'layout');
+}
+
+export async function rename(form: FormData) {
+  await auth.api.updateUser({ body: { name: String(form.get('name') ?? '').trim().slice(0, 60) }, headers: await headers() });
+  revalidatePath('/', 'layout');
+}
+
 export async function unlink(clientId: string) {
   const user = await currentUser();
   if (!user) redirect('/sign-in?back=/account');
   await disconnect(user.id, clientId);
-  revalidatePath('/account');
+  revalidatePath('/', 'layout');
 }
 
 export async function removePasskey(id: string) {
   // The library only deletes one that belongs to whoever is signed in
   await auth.api.deletePasskey({ body: { id }, headers: await headers() });
-  revalidatePath('/account');
+  revalidatePath('/', 'layout');
 }

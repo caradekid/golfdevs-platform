@@ -30,7 +30,6 @@ export const account: Messages = {
   'Your mobile and notes, if the venue team adds them, to contact you and look after you.': ['Tu móvil y notas, si el equipo del local los apunta, para contactarte y atenderte.', 'El teu mòbil i les notes, si l’equip del local els apunta, per contactar-te i atendre’t.', 'O teu móbil e as notas, se o equipo do local os anota, para contactarte e atenderte.'],
   'Source code': ['Código fuente', 'Codi font', 'Código fonte'],
   'Your account': ['Tu cuenta', 'El teu compte', 'A túa conta'],
-  'Your data and privacy': ['Tus datos y privacidad', 'Les teves dades i privacitat', 'Os teus datos e privacidade'],
   'Add a venue': ['Añadir un local', 'Afegeix un local', 'Engadir un local'],
   'Sign out': ['Cerrar sesión', 'Tanca la sessió', 'Pechar sesión'],
   'Sign in': ['Iniciar sesión', 'Inicia la sessió', 'Iniciar sesión'],
@@ -67,7 +66,7 @@ export const account: Messages = {
   'Allow': ['Permitir', 'Permet', 'Permitir'],
   'Read and change': ['Leer y modificar', 'Llegir i modificar', 'Ler e modificar'],
   'Don’t allow': ['No permitir', 'No permetis', 'Non permitir'],
-  'You can disconnect it any time under “Your data”.': ['Puedes desconectarla cuando quieras en «Tus datos».', 'Pots desconnectar-la quan vulguis a «Les teves dades».', 'Podes desconectala cando queiras en «Os teus datos».'],
+  'You can disconnect it any time under “Your account”.': ['Puedes desconectarla cuando quieras en «Tu cuenta».', 'Pots desconnectar-la quan vulguis a «El teu compte».', 'Podes desconectala cando queiras en «A túa conta».'],
   'I understand I’ll lose {balance} of credit.': ['Entiendo que perderé {balance} de saldo.', 'Entenc que perdré {balance} de saldo.', 'Entendo que perderei {balance} de saldo.'],
   'I understand this can’t be undone.': ['Entiendo que esto no se puede deshacer.', 'Entenc que això no es pot desfer.', 'Entendo que isto non se pode desfacer.'],
   'Delete account': ['Eliminar cuenta', 'Elimina el compte', 'Eliminar conta'],
@@ -132,4 +131,6 @@ export const account: Messages = {
   'This device already has a passkey.': ['Este dispositivo ya tiene una clave de acceso.', 'Aquest dispositiu ja té una clau d’accés.', 'Este dispositivo xa ten unha clave de acceso.'],
   'Couldn’t create the passkey. Try again.': ['No se ha podido crear la clave de acceso. Inténtalo de nuevo.', 'No s’ha pogut crear la clau d’accés. Torna-ho a provar.', 'Non se puido crear a clave de acceso. Téntao de novo.'],
   'If you create a passkey, a key to check it and the device it was made on. Your fingerprint or face never leaves your device.': ['Si creas una clave de acceso, una llave para comprobarla y el dispositivo donde la creaste. Tu huella o tu cara no salen de tu dispositivo.', 'Si crees una clau d’accés, una clau per comprovar-la i el dispositiu on l’has creat. La teva empremta o la teva cara no surten del teu dispositiu.', 'Se creas unha clave de acceso, unha chave para comprobala e o dispositivo onde a creaches. A túa pegada ou a túa cara non saen do teu dispositivo.'],
+  'Other devices ({count})': ['Otros dispositivos ({count})', 'Altres dispositius ({count})', 'Outros dispositivos ({count})'],
+  'Sign out on other devices': ['Cerrar sesión en otros dispositivos', 'Tanca la sessió als altres dispositius', 'Pechar sesión noutros dispositivos'],
 };

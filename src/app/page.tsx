@@ -1,7 +1,6 @@
 import { CircleUserRound, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { asc } from 'drizzle-orm';
 import VenueAvatar from '@/components/venue-avatar';
 import LanguageSelect from '@/components/language-select';
@@ -10,15 +9,10 @@ import { db } from '@/db/client';
 import { venue, venueLogo, venuePhoto } from '@/db/schema';
 import { withVenue } from '@/db/tenant';
 import { auth } from '@/lib/auth';
+import { signOut } from './account/actions';
 import { getT } from '@/lib/i18n/server';
 import { isPlatformAdmin } from '@/lib/platform';
 import { cn } from '@/lib/utils';
-
-async function signOut() {
-  'use server';
-  await auth.api.signOut({ headers: await headers() });
-  redirect('/');
-}
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ deleted?: string }> }) {
   const { deleted } = await searchParams;
@@ -39,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
             </summary>
             <form action={signOut} className="rise absolute right-0 z-10 m-0 mt-2 w-max rounded-xl border bg-popover p-3 shadow-md">
               <p className="m-0 mb-2 text-muted-foreground">{session.user.email}</p>
-              <p className="m-0 mb-2"><Link href="/account">{t('Your data and privacy')}</Link></p>
+              <p className="m-0 mb-2"><Link href="/account">{t('Your account')}</Link></p>
               {isPlatformAdmin(session.user.email) && <p className="m-0 mb-2"><Link href="/new-venue">{t('Add a venue')}</Link></p>}
               <Button type="submit" variant="outline" className="h-10 w-full rounded-lg">{t('Sign out')}</Button>
             </form>
