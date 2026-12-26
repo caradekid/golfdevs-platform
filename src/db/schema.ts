@@ -44,6 +44,20 @@ export const account = pgTable('account', {
   updatedAt: updatedAt(),
 });
 
+export const passkey = pgTable('passkey', {
+  id: text('id').primaryKey(),
+  name: text('name'), // the device it was made on
+  publicKey: text('public_key').notNull(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  credentialID: text('credential_id').notNull().unique(),
+  counter: integer('counter').notNull(),
+  deviceType: text('device_type').notNull(),
+  backedUp: boolean('backed_up').notNull(),
+  transports: text('transports'),
+  createdAt: createdAt(),
+  aaguid: text('aaguid'),
+}, (t) => [index('passkey_user_idx').on(t.userId)]);
+
 export const verification = pgTable('verification', {
   id: text('id').primaryKey(),
   identifier: text('identifier').notNull(),

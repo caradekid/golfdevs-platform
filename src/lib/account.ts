@@ -2,7 +2,7 @@ import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import {
   auditLog, booking, bookingItem, clientNote, proposal, credit, creditEntry, event, eventSignup, membership, membershipPlan,
-  payment, resource, session, stripeCustomer, user, venue, venueMember, waiting,
+  passkey, payment, resource, session, stripeCustomer, user, venue, venueMember, waiting,
 } from '@/db/schema';
 import { withVenue } from '@/db/tenant';
 import { connectedApps } from './apps';
@@ -16,6 +16,7 @@ export async function exportData(userId: string) {
   const [me] = await db.select().from(user).where(eq(user.id, userId));
   const sessions = await db.select({ createdAt: session.createdAt, expiresAt: session.expiresAt, ip: session.ipAddress, browser: session.userAgent })
     .from(session).where(eq(session.userId, userId));
+  const passkeys = await db.select({ device: passkey.name, createdAt: passkey.createdAt }).from(passkey).where(eq(passkey.userId, userId));
   const places = [];
   for (const v of await venues()) {
     const data = await withVenue(v.id, async (tx) => {
@@ -65,7 +66,7 @@ export async function exportData(userId: string) {
     });
     if (Object.values(data).some((x) => (Array.isArray(x) ? x.length : x))) places.push({ venue: v.name, ...data });
   }
-  return { exportedAt: new Date(), account: { email: me.email, name: me.name, language: me.locale, emailVerified: me.emailVerified, createdAt: me.createdAt }, sessions, connectedApps: await connectedApps(userId), venues: places };
+  return { exportedAt: new Date(), account: { email: me.email, name: me.name, language: me.locale, emailVerified: me.emailVerified, createdAt: me.createdAt }, sessions, passkeys, connectedApps: await connectedApps(userId), venues: places };
 }
 
 /** What stops the account being deleted now, and the credit that would be lost. */

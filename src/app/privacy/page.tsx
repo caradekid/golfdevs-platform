@@ -28,6 +28,7 @@ export default async function Privacy() {
             <li>{t('Your mobile and notes, if the venue team adds them, to contact you and look after you.')}</li>
             <li>{t('Whether you turned up to your bookings, if the venue team records it.')}</li>
             <li>{t('IP address and browser of each session: security.')}</li>
+            <li>{t('If you create a passkey, a key to check it and the device it was made on. Your fingerprint or face never leaves your device.')}</li>
           </ul>
           <p className="m-0">{t('The legal basis is our contract with you, accounting obligations and, for security, legitimate interest.')}</p>
         </More>
