@@ -40,12 +40,12 @@ export default async function Members({ params, searchParams }: Props) {
       {!user && <p className="mt-0 text-sm"><Link href={`/sign-in?back=/v/${slug}/members${plan ? `?plan=${plan}` : ''}`}>{t('Sign in to subscribe or see your fee')}</Link></p>}
 
       {mine && (
-        <article className="max-w-xl rounded-2xl border px-4">
+        <article className="rounded-2xl border px-4">
           <div className="flex flex-col items-start gap-3 py-4 leading-snug">
             <p className="m-0">
               <strong className="block">{mine.plan.name}</strong>
               <span className="block text-sm text-muted-foreground">
-                {mine.endsAt ? t('Ends {date}', { date: day(mine.endsAt) }) : t('{price} a month · renews {date}', { price: euros(mine.plan.priceCents, t.locale), date: day(mine.renews) })}
+                {mine.endsAt ? t('Ends {date}', { date: day(mine.endsAt) }) : t('{price} a month, renews {date}', { price: euros(mine.plan.priceCents, t.locale), date: day(mine.renews) })}
               </span>
             </p>
             {mine.plan.includedMinutes > 0 && (

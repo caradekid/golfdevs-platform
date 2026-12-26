@@ -38,7 +38,7 @@ export default async function DayStrip({ slug, day, today, loads, moving }: { sl
       <div className="mt-5 mb-3 flex flex-wrap items-baseline gap-x-3" aria-live="polite">
         <h2 className="m-0 text-base first-letter:uppercase">{full(day)}</h2>
         <p className="m-0 text-sm text-muted-foreground">
-          {chosen.free === 0 ? describe(chosen) : chosen.free === 1 ? t('1 free slot') : t('{count} free slots', { count: chosen.free })}
+          {describe(chosen)}
         </p>
       </div>
     </div>

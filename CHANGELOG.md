@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.4.4
+
+- Booking: a single price is said once, free slots are blank, and four simulators fit on a phone.
+- Venue pages have a lower header on phones; packs, credit and subscriptions share one width.
+
 ## 0.4.3
 
 - Withdrawn plans, packs, extras and codes, and inactive simulators, are folded away.
