@@ -1,0 +1,45 @@
+# golfdevs
+
+Open-source booking platform for indoor golf venues with simulators. One installation serves several venues, each with its
+own calendar, prices and team.
+
+- **Players:** book a simulator, pay, cancel, add it to their calendar, join events, buy credit and subscribe.
+- **Venues:** calendar, till, clients, prices by time, duration and players, subscriptions, packs, gift cards, discount
+  codes, events and a dashboard. Sales can be sent to accounting tools ([add yours](src/integrations/README.md)).
+- **Four languages:** English, Spanish, Catalan and Galician.
+- **Assistants:** a venue's team can connect one through MCP ([docs/mcp.md](docs/mcp.md)).
+
+Status: early (0.x). Payments are simulated or Stripe test mode: do not use it to take real money yet.
+
+## Running locally
+
+Requirements: Node 22 and a running Postgres 16.
+
+    nvm use
+    npm install
+    cp .env.example .env   # and fill in BETTER_AUTH_SECRET
+    npm run db:setup
+    npm run db:seed
+    npm run dev
+
+No email is sent locally: the sign-in link is printed in the server console.
+Example users: owner@norte.test and owner@canary.test. Tests: `npm test`.
+
+To publish it: [docs/deploy.md](docs/deploy.md).
+
+## Isolation between venues
+
+Every query on a venue's data goes through `withVenue` (src/db/tenant.ts).
+The application uses the `golf_app` role, which does not own the tables and therefore cannot bypass RLS.
+
+## Contributing
+
+Found a problem or have an idea? Open an issue. To send code, see [CONTRIBUTING.md](CONTRIBUTING.md); for a security
+problem, [SECURITY.md](SECURITY.md). Versions and what changed in each: [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+[GNU AGPL-3.0](LICENSE), Copyright (C) 2026 Eloy RS. If you run a modified version for others over a network, you must offer
+them its source code: set `SOURCE_URL` to where yours is.
+
+The GolfDevs name and logo are not covered by the licence: see [TRADEMARKS.md](TRADEMARKS.md).

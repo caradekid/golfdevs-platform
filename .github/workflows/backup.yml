@@ -1,0 +1,50 @@
+# Daily copy of the real database: taken, restored to check it works, encrypted and kept 30 days.
+# Does nothing until both secrets exist (docs/deploy.md, "The real site").
+name: Backup
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL_ADMIN: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy, check and encrypt
+        id: copy
+        run: |
+          # Anyone signed in can download the files of a public repository: never put a copy there
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
+            echo "::notice::No backups from a public repository"; exit 0
+          fi
+          if [ -z "$DATABASE_URL_ADMIN" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Backups are not set up yet"; exit 0
+          fi
+          [ ${#BACKUP_PASSPHRASE} -ge 24 ] || { echo "BACKUP_PASSPHRASE is too short"; exit 1; }
+          export PATH="/usr/lib/postgresql/16/bin:$PATH"
+          file=$(bash scripts/backup.sh)
+          PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres psql -d postgres -qc 'create role golf_app'
+          PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres bash scripts/backup-check.sh "$file"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -in "$file" -out "$file.enc"
+          rm "$file"
+          echo "file=$file.enc" >> "$GITHUB_OUTPUT"
+      - if: steps.copy.outputs.file
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup
+          path: ${{ steps.copy.outputs.file }}
+          retention-days: 30
+          if-no-files-found: error

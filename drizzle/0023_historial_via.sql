@@ -1,0 +1,1 @@
+ALTER TABLE "audit_log" ADD COLUMN "via" text DEFAULT nullif(current_setting('app.via', true), '');

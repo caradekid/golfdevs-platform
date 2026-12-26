@@ -1,0 +1,1 @@
+ALTER TABLE "client_note" ADD COLUMN "phone" text;

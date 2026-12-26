@@ -1,0 +1,9 @@
+name: Idea
+description: Something that would make it better
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would help, and who
+    validations:
+      required: true

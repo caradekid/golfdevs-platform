@@ -1,0 +1,71 @@
+# Project context
+
+Starting point for picking it up (person or assistant): what has been decided and what is left.
+
+## How we work
+
+- Code and documents are in English. Screens and emails come in English, Spanish, Catalan and Galician: the browser's
+  language unless the person picks another, English otherwise. The English sentence is the key (`src/lib/i18n/`); a test
+  fails if a sentence has no translation. What venues write is not translated, nor are history entries, exports or alerts.
+  Catalan, Galician and the privacy text still need review by a native speaker.
+- One branch and one pull request per change. Each one that changes the app raises the version in `package.json` and adds
+  its entry to [CHANGELOG.md](../CHANGELOG.md); merging publishes the release.
+
+## Decisions
+
+- Two invented example venues (Norte Indoor Golf and Canary Swing).
+- Simulated payments, or Stripe in test mode if there is a key ([stripe.md](stripe.md)); never live keys in development.
+- No hardware (locks, simulator lock screens): venues have staff.
+- Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
+- Integrations send each collected sale once, with no personal data; one file per tool
+  ([README](../src/integrations/README.md)). MCP stays apart.
+- Design: see [design.md](design.md).
+
+## Rate rules
+
+Each price band is either fixed (per slot, as before) or carries a table by duration (total for the session), by number of players
+(per person per hour), or both; with both, the duration one is for someone playing alone.
+Outside the table: the cheapest combination of durations, and the last per-person price for larger groups.
+A booking spanning two bands takes the proportional share of each. Members, packs and codes apply on top of that price.
+Existing bookings do not change. The calculation is in `src/lib/pricing.ts`.
+
+## Where things are
+
+| Path | What is there |
+| --- | --- |
+| `src/app/v/[slug]/` | player screens; `manage/` holds the team's |
+| `src/lib/` | business rules (bookings, payments, members, figures); `staff.ts` checks the role on every operation |
+| `src/db/`, `drizzle/` | schema and migrations |
+| `src/app/api/mcp/`, `src/lib/mcp-data.ts` | assistant connection ([mcp.md](mcp.md)) |
+| `tests/` | automated tests |
+
+Running locally: [README](../README.md).
+
+## Technical rules that must not be broken
+
+- All venue data is accessed with `withVenue`; the app uses the `golf_app` role, subject to RLS.
+- A new table needs a migration with a `grant` to `golf_app` (`drizzle-kit generate --custom`).
+- Money in cents; times in UTC, shown in the venue's time zone.
+- No double bookings: the database guarantees it.
+- Deleting an account anonymises it (`forget_user`): if new personal data is stored, include it there and in the download.
+
+## Things that have already caused trouble
+
+- `next build` may create `AGENTS.md`: do not commit it.
+- drizzle-kit sometimes orders foreign keys wrongly in the migration: review the SQL.
+- The MCP protocol and `@better-auth/mcp` change quickly: check the current documentation before touching them.
+
+## What is left
+
+**Before a real venue uses it**
+- A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).
+- Real payments: each venue's own Stripe account before charging, named in the privacy notice.
+- Legal: privacy ([privacy.md](privacy.md)), terms of use and invoices.
+- Holded has only been tried against a fake: check with a real account whether prices are expected without VAT, the tax
+  codes and whether receipts stay as drafts.
+
+**Later**
+- Own brand and address per venue; a platform dashboard.
+- Scheduled data clean-up. Two-step verification or passkeys for the team, and an external security review.
+- Log what each assistant queries.
+- Browser failures (as opposed to server ones) raise no alert.
