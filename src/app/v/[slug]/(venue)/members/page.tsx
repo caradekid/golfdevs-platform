@@ -77,6 +77,7 @@ export default async function Members({ params, searchParams }: Props) {
       )}
 
       {!mine && plans.length === 0 && <p className="text-muted-foreground">{t('No plans on sale right now.')}</p>}
+      {venue.payAtVenue && plans.length > 0 && <p className="mt-0 text-sm">{t('Subscribe at the venue.')}</p>}
       <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {plans.map((p) => {
         const terms = planText(p, sims, t);
@@ -93,7 +94,7 @@ export default async function Members({ params, searchParams }: Props) {
             </>}
             details={terms.length > 1 ? benefits(p) : undefined}
           >
-            {user && <Button slug={slug} op="join" id={p.id} label={t('Subscribe me')} primary={plans.length === 1} />}
+            {user && !venue.payAtVenue && <Button slug={slug} op="join" id={p.id} label={t('Subscribe me')} primary={plans.length === 1} />}
           </Card>
         );
       })}

@@ -161,6 +161,8 @@ export const venue = pgTable('venue', {
   // The venue's own Stripe account, where its card payments go once Stripe has accepted it
   stripeAccount: text('stripe_account'),
   stripeReady: boolean('stripe_ready').notNull().default(false),
+  // Players book without a card and pay when they arrive; nothing is sold online
+  payAtVenue: boolean('pay_at_venue').notNull().default(false),
 }, (t) => [check('venue_slot', sql`${t.slotMinutes} in (15, 30, 60)`)]);
 
 const venueId = () => uuid('venue_id').notNull().references(() => venue.id, { onDelete: 'cascade' });

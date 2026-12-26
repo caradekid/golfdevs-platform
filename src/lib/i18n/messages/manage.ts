@@ -406,4 +406,6 @@ export const manage: Messages = {
   'Not recorded': ['Sin anotar', 'Sense anotar', 'Sen anotar'],
   'Withdrawn ({count})': ['Retirados ({count})', 'Retirats ({count})', 'Retirados ({count})'],
   'Inactive ({count})': ['Inactivos ({count})', 'Inactius ({count})', 'Inactivos ({count})'],
+  'How players pay': ['Cómo pagan los jugadores', 'Com paguen els jugadors', 'Como pagan os xogadores'],
+  'At the venue': ['En el local', 'Al local', 'No local'],
 };

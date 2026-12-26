@@ -234,6 +234,7 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
         await staff.saveRules(venue, user.id, {
           name: text(f, 'name'), maxAdvanceDays: num(f, 'maxAdvanceDays'),
           maxActiveBookings: num(f, 'maxActiveBookings'), cancelNoticeHours: num(f, 'cancelNoticeHours'),
+          payAtVenue: text(f, 'pay') === 'venue',
         });
         break;
       case 'address':

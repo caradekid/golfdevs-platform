@@ -33,7 +33,7 @@ export default async function VenuePage({ params, searchParams }: Props) {
       {data.closedReason ? (
         <p className="fade-in m-0 py-12 text-center text-muted-foreground">{['Closed', 'Closed on this day'].includes(data.closedReason) ? t(data.closedReason) : data.closedReason}</p>
       ) : (
-        <Grid key={day} slug={slug} day={day} slotMinutes={venue.slotMinutes} resources={data.resources} slots={data.slots} signedIn={!!user} moving={moving} waits={waits} />
+        <Grid key={day} slug={slug} day={day} slotMinutes={venue.slotMinutes} resources={data.resources} slots={data.slots} signedIn={!!user} moving={moving} waits={waits} payAtVenue={venue.payAtVenue} />
       )}
     </>
   );

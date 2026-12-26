@@ -112,4 +112,5 @@ export const emails: Messages = {
   'A time has freed up': ['Se ha liberado una hora', 'S’ha alliberat una hora', 'Quedou libre unha hora'],
   'Whoever books it first gets it.': ['Se la queda quien la reserve primero.', 'Se la queda qui la reservi primer.', 'Lévaa quen a reserve primeiro.'],
   'Book this time': ['Reservar esta hora', 'Reserva aquesta hora', 'Reservar esta hora'],
+  'To pay at the venue': ['A pagar en el local', 'A pagar al local', 'A pagar no local'],
 };

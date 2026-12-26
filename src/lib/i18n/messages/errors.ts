@@ -139,4 +139,5 @@ export const errors: Messages = {
   'Couldn’t reach the payment provider. Try again in a moment.': ['No hemos podido conectar con la pasarela de pago. Inténtalo en un momento.', 'No hem pogut connectar amb la passarel·la de pagament. Torna-ho a provar en un moment.', 'Non puidemos conectar coa pasarela de pagamento. Téntao nun momento.'],
   'That time cannot be booked': ['Esa hora no se puede reservar', 'Aquesta hora no es pot reservar', 'Esa hora non se pode reservar'],
   'You can wait for up to {count} times at once': ['Puedes esperar hasta {count} horas a la vez', 'Pots esperar fins a {count} hores alhora', 'Podes agardar ata {count} horas á vez'],
+  'Payments here are made at the venue': ['Aquí los pagos se hacen en el local', 'Aquí els pagaments es fan al local', 'Aquí os pagamentos fanse no local'],
 };

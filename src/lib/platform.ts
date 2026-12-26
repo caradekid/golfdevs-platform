@@ -3,6 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { openingHours, priceRule, resource, venue, venueMember } from '@/db/schema';
 import { BookingError } from './bookings';
+import { simulatedPayments } from './env';
 import { accountFor, log } from './staff';
 
 /** Who can add venues: the emails in PLATFORM_ADMINS. Without the variable, nobody. */
@@ -46,7 +47,7 @@ export async function createVenue(actor: { id: string; email: string }, input: N
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('new-venue'))`);
     let slug = slugOf(name);
     for (let n = 2; (await tx.select({ id: venue.id }).from(venue).where(eq(venue.slug, slug))).length; n++) slug = `${slugOf(name)}-${n}`;
-    const [created] = await tx.insert(venue).values({ id, slug, name, timezone: input.timezone, slotMinutes: input.slotMinutes }).returning();
+    const [created] = await tx.insert(venue).values({ id, slug, name, timezone: input.timezone, slotMinutes: input.slotMinutes, payAtVenue: !simulatedPayments() }).returning();
     await tx.insert(openingHours).values([0, 1, 2, 3, 4, 5, 6].filter((d) => !input.closedDays.includes(d))
       .map((weekday) => ({ venueId: id, weekday, opensMin: input.opensMin, closesMin: input.closesMin })));
     for (let n = 1; n <= input.simulators; n++) {

@@ -18,7 +18,7 @@ For now a platform admin does it with the venue, on a call.
 
 1. Sign the venue up at `/new-venue` with the owner's email.
 2. The owner signs in and follows "Set up": logo, photo, address, business details and a test booking.
-3. In "Settings", check prices and opening hours.
+3. In "Settings", check prices, opening hours and how players pay.
 4. In "Clients", import theirs by pasting rows from their spreadsheet (name, email, mobile). Only people who are
    already their clients: nobody is emailed.
 5. In "Team", add the staff.

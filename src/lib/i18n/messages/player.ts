@@ -187,4 +187,8 @@ export const player: Messages = {
   'Sign in to join': ['Entrar para apuntarme', 'Entra per apuntar-t’hi', 'Entrar para anotarme'],
   'Close': ['Cerrar', 'Tanca', 'Pechar'],
   '{price} per {minutes} min': ['{price} cada {minutes} min', '{price} cada {minutes} min', '{price} cada {minutes} min'],
+  'Pay at the venue': ['Se paga en el local', 'Es paga al local', 'Págase no local'],
+  '{amount} to pay at the venue': ['{amount} a pagar en el local', '{amount} a pagar al local', '{amount} a pagar no local'],
+  'Subscribe at the venue.': ['Suscríbete en el local.', 'Subscriu-te al local.', 'Subscríbete no local.'],
+  'Sign up at the venue': ['Apúntate en el local', 'Apunta’t al local', 'Apúntate no local'],
 };

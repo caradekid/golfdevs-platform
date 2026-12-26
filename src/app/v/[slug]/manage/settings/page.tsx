@@ -60,6 +60,7 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
             <label>{t('Days in advance')} <input type="number" name="maxAdvanceDays" min={0} max={90} defaultValue={venue.maxAdvanceDays} /></label>
             <label>{t('Upcoming bookings per player')} <input type="number" name="maxActiveBookings" min={1} max={50} defaultValue={venue.maxActiveBookings} /></label>
             <label>{t('Cancel up to (hours before)')} <input type="number" name="cancelNoticeHours" min={0} max={168} defaultValue={venue.cancelNoticeHours} /></label>
+            <label>{t('How players pay')} <select name="pay" defaultValue={venue.payAtVenue ? 'venue' : 'online'}><option value="venue">{t('At the venue')}</option><option value="online">{t('Online')}</option></select></label>
           </ActionForm>
           </More>
           <More label={t('Address, logo and photo')}>

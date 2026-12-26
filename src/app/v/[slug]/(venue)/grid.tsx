@@ -14,7 +14,7 @@ import { confirmBooking, setWaiting } from '../actions';
 
 type Props = {
   slug: string; day: string; slotMinutes: number; resources: Resource[];
-  slots: Record<string, Slot[]>; signedIn: boolean; moving?: string; waits: number[];
+  slots: Record<string, Slot[]>; signedIn: boolean; moving?: string; waits: number[]; payAtVenue: boolean;
 };
 
 const CELL: Record<Slot['state'], string> = {
@@ -25,7 +25,7 @@ const CELL: Record<Slot['state'], string> = {
   mine: 'border-transparent bg-accent text-xs font-semibold text-accent-foreground',
 };
 
-export default function Grid({ slug, day, slotMinutes, resources, slots, signedIn, moving, waits }: Props) {
+export default function Grid({ slug, day, slotMinutes, resources, slots, signedIn, moving, waits, payAtVenue }: Props) {
   const t = useT();
   const [sel, setSel] = useState<{ id: string; starts: number[] }>({ id: '', starts: [] });
   const [players, setPlayers] = useState(1);
@@ -158,6 +158,7 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
               <span className="block text-sm text-muted-foreground">
                 {sim.name}, {dayLabel(day, { weekday: 'short', day: 'numeric', month: 'short' }, t.locale)}, {hhmm(starts[0])}–{hhmm(starts.at(-1)! + slotMinutes)}
               </span>
+              {payAtVenue && !moving && <span className="block text-sm text-muted-foreground">{t('Pay at the venue')}</span>}
               {state.error && <span className="block text-sm text-destructive">{state.error}</span>}
             </div>
             <div className="flex items-center gap-3">
@@ -175,7 +176,7 @@ export default function Grid({ slug, day, slotMinutes, resources, slots, signedI
               }}>{t('Clear selection')}</Button>
             </div>
             {signedIn ? (
-              <Button type="submit" className="h-12 rounded-xl px-6 text-base" disabled={pending}>{pending && <Loader2 aria-hidden className="animate-spin" />}{moving ? t('Change booking') : t('Continue to pay')}</Button>
+              <Button type="submit" className="h-12 rounded-xl px-6 text-base" disabled={pending}>{pending && <Loader2 aria-hidden className="animate-spin" />}{moving ? t('Change booking') : payAtVenue ? t('Book') : t('Continue to pay')}</Button>
             ) : (
               <Link className={cn(buttonVariants(), 'h-12 rounded-xl px-6 text-base text-primary-foreground no-underline')} href={`/sign-in?back=${encodeURIComponent(`/v/${slug}?day=${day}`)}`}>{t('Sign in to book')}</Link>
             )}

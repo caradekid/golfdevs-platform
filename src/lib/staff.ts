@@ -229,7 +229,7 @@ export const whole = (n: number, min: number, max: number, label: string) => {
   return n;
 };
 
-export function saveRules(v: Venue, actorId: string, input: { name: string; maxAdvanceDays: number; maxActiveBookings: number; cancelNoticeHours: number }) {
+export function saveRules(v: Venue, actorId: string, input: { name: string; maxAdvanceDays: number; maxActiveBookings: number; cancelNoticeHours: number; payAtVenue?: boolean }) {
   return as(v, actorId, owner, async (tx) => {
     if (!input.name.trim()) throw new BookingError('The venue needs a name');
     await tx.update(venue).set({
@@ -237,6 +237,7 @@ export function saveRules(v: Venue, actorId: string, input: { name: string; maxA
       maxAdvanceDays: whole(input.maxAdvanceDays, 0, 90, 'Days in advance'),
       maxActiveBookings: whole(input.maxActiveBookings, 1, 50, 'Upcoming bookings'),
       cancelNoticeHours: whole(input.cancelNoticeHours, 0, 168, 'Cancellation notice hours'),
+      payAtVenue: input.payAtVenue,
     }).where(eq(venue.id, v.id));
     await log(tx, v, actorId, 'Rules changed', input.name.trim());
   });
