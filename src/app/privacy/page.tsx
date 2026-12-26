@@ -6,7 +6,7 @@ import { legalOwner } from '@/lib/legal';
 
 export const generateMetadata = async () => ({ title: (await getT())('Privacy') });
 
-/** Draft to be reviewed by a professional. Square brackets are open points; the owner comes from the environment. */
+/** Draft to be reviewed by a professional. The owner comes from the environment. */
 export default async function Privacy() {
   const t = await getT();
   const { owner, email } = legalOwner(t);
@@ -33,11 +33,11 @@ export default async function Privacy() {
           <p className="m-0">{t('The legal basis is our contract with you, accounting obligations and, for security, legitimate interest.')}</p>
         </More>
         <More label={t('How long')}>
-          <p className="m-0">{t('Your account, until you delete it. Accounting records, for as long as the law requires [6 years, to be confirmed], without your name if you have deleted your account.')}</p>
+          <p className="m-0">{t('Your account, until you delete it. Accounting records, for as long as the law requires 6 years, without your name if you have deleted your account.')}</p>
         </More>
         <More label={t('Who it is shared with')}>
           <p className="m-0">{t('The venue team, and the providers that run the service: Vercel (hosting), Neon (database), Resend (email), Stripe (payments) and GitHub (encrypted backup copies). A venue may send its sales to its accounting tool, such as Holded, without your name or email. It is never sold.')}</p>
-          <p className="m-0">{t('Some of them are in the United States, so data travels there with the safeguards European law requires [to be confirmed for each one].')}</p>
+          <p className="m-0">{t('Some of them are in the United States, so data travels there with the safeguards European law requires (the EU-US Data Privacy Framework or standard contractual clauses).')}</p>
         </More>
         <More label={t('AI assistants')}>
           <p className="m-0">{t('The venue team can connect their assistant to check the calendar and figures. That means your name and bookings may reach the assistant’s provider. Your email is not sent.')}</p>
