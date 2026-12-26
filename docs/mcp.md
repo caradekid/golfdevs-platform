@@ -26,28 +26,30 @@ need the site published with HTTPS, and they have not been tried.
 
 Queries do not return email addresses.
 
-## What it can change
+## What it can ask to change
 
-Only with the change permission (`mcp:write`), and with the person's permissions and rules at that venue.
+Only with the change permission (`mcp:write`), and with the person's permissions and rules at that venue. The
+assistant never changes anything: it leaves a proposal.
 
-| Tool | What it does | Limits |
+| Tool | What it proposes | Limits |
 | --- | --- | --- |
-| `book` | books for a player and notifies them | left unpaid |
+| `book` | a booking for a player, who is notified | left unpaid |
 | `move` | another time, day or simulator | the site's rules |
-| `cancel` | cancels and notifies | never if it would refund money or credit |
-| `close_day` | closes a day | not if there are bookings |
-| `reopen_day` | removes a closure | |
+| `cancel` | cancelling and notifying | never if it would refund money or credit |
+| `close_day` | closing a day | not if there are bookings |
+| `reopen_day` | removing a closure | |
 
-Each change takes two calls: the first returns a summary and a code; the second, with that code,
-makes it. The code is valid for that exact change for between 5 and 10 minutes. Prices, opening hours, team,
-members and payments cannot be touched. The management history records which assistant made each change.
+The proposal appears in management under "Approvals", where anyone on the team approves or discards it. The same
+request made twice is one proposal. It lapses after 24 hours, and there can be 20 waiting per person. On approval
+everything is checked again, under the permissions of whoever approves; the history records them and the assistant that
+asked. Prices, opening hours, team, members and payments cannot be touched.
 
 ## How it is protected
 
 - OAuth 2.1 (`@better-auth/mcp`). The token expires after 10 minutes and renews itself.
 - Permissions are the person's at each venue, checked on every query.
 - Disconnecting at `/account` cuts access at once. Deleting the account withdraws the permissions.
-- 300 queries every 10 minutes per person, and 30 changes.
+- 300 queries every 10 minutes per person, and 30 proposals.
 - The change permission is checked both in the token and in what is granted today.
 
 ## Known risks
@@ -57,7 +59,5 @@ members and payments cannot be touched. The management history records which ass
   it will "return to". Before publishing, confirm that the rate limit on access requests is active.
 - Player and event names are written by people and could contain instructions for the model.
   The server warns that they are data.
-- The summary with a code forces two steps, but does not guarantee that a person says yes: a model
-  could chain them. The real approval is the one the assistant program asks for before each
-  tool; it is best not to turn it off for these.
-- Repeating a call with the same code on a shared-seat simulator would create another booking.
+- Approving is done on the website, signed in. A program that controls the person's browser could press the button.
+- A proposal keeps the player's email until it is answered or lapses; deleting that account deletes it.

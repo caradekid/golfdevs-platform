@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.3.0
+
+- An assistant no longer changes anything by itself: what it asks for waits under "Approvals" in management until someone
+  on the team approves it, for up to 24 hours.
+
 ## 0.2.1
 
 - Security and privacy fixes: payment checks, sign-in limits, what a payment link shows, fewer personal details in logs.

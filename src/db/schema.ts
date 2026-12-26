@@ -345,6 +345,19 @@ export const stripeLeftover = pgTable('stripe_leftover', {
   createdAt: createdAt(),
 });
 
+// A change an assistant has asked for. Nothing happens until someone on the team approves it; after a day it lapses.
+// It may name a customer: forget_user deletes it
+export const proposal = pgTable('proposal', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  venueId: venueId(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  app: text('app').notNull(),
+  change: text('change').notNull(),
+  args: jsonb('args').$type<Record<string, unknown>>().notNull(),
+  details: jsonb('details').$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+});
+
 // Extras that can be added to a booking at payment (clubs, balls…). No stock tracking
 export const addon = pgTable('addon', {
   id: uuid('id').primaryKey().defaultRandom(),

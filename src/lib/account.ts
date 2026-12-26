@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import {
-  auditLog, booking, bookingItem, clientNote, credit, creditEntry, event, eventSignup, membership, membershipPlan,
+  auditLog, booking, bookingItem, clientNote, proposal, credit, creditEntry, event, eventSignup, membership, membershipPlan,
   payment, resource, session, stripeCustomer, user, venue, venueMember, waiting,
 } from '@/db/schema';
 import { withVenue } from '@/db/tenant';
@@ -50,12 +50,15 @@ export async function exportData(userId: string) {
       const actions = await tx.select({ at: auditLog.at, action: auditLog.action }).from(auditLog).where(eq(auditLog.actorId, userId));
       const waitingFor = await tx.select({ startsAt: waiting.startsAt, askedAt: waiting.createdAt }).from(waiting).where(eq(waiting.userId, userId));
       const [teamRecord] = await tx.select({ note: clientNote.note, mobile: clientNote.phone }).from(clientNote).where(eq(clientNote.userId, userId));
+      // Changes an assistant has proposed by them, or that name them
+      const proposals = await tx.select({ change: proposal.change, details: proposal.details, askedAt: proposal.createdAt }).from(proposal)
+        .where(or(eq(proposal.userId, userId), sql`lower(${proposal.args}->>'customer_email') = lower(${me.email})`));
       // The reference Stripe knows them by; the cards themselves are only in Stripe
       const savedCards = await tx.select({ stripeCustomer: stripeCustomer.customer }).from(stripeCustomer).where(eq(stripeCustomer.userId, userId));
       const role = (await tx.select({ role: venueMember.role }).from(venueMember).where(eq(venueMember.userId, userId)))[0]?.role;
       // A gift code they bought is still theirs; so is the code of a card given to them
       return {
-        role, teamRecord, savedCards, bookings, waitingFor, extras: items, payments, memberships, events: signups, actions,
+        role, teamRecord, proposals, savedCards, bookings, waitingFor, extras: items, payments, memberships, events: signups, actions,
         credit: credits.map((c) => ({ kind: c.kind, name: c.name, valueCents: c.valueCents, code: c.code, bought: c.buyerId === userId, owned: c.ownerId === userId, expiresAt: c.expiresAt })),
         creditMovements: movements,
       };

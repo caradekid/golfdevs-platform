@@ -17,8 +17,8 @@ export default async function Assistant({ params }: { params: Promise<{ slug: st
       <h1>{t('Connect your assistant')}</h1>
       <article className="card flex flex-col gap-3">
         <p className="m-0">{role === 'owner'
-          ? t('Ask your assistant about the schedule and the figures, or get it to book, move or cancel. When connecting, you choose whether it can make changes.')
-          : t('Ask your assistant about the schedule, or get it to book, move or cancel. When connecting, you choose whether it can make changes.')}</p>
+          ? t('Ask your assistant about the schedule and the figures, or get it to prepare bookings, moves and cancellations. When connecting, you choose whether it can propose changes.')
+          : t('Ask your assistant about the schedule, or get it to prepare bookings, moves and cancellations. When connecting, you choose whether it can propose changes.')}</p>
         <ol className="m-0 list-decimal pl-5">
           <li>{t('Copy this address.')}</li>
           <li>{t('Add it to your assistant as an MCP server.')}</li>
@@ -46,7 +46,7 @@ export default async function Assistant({ params }: { params: Promise<{ slug: st
               <li>{t('Cancel unpaid bookings; paid ones on the website.')}</li>
               <li>{t('Close and reopen days.')}</li>
             </ul>
-            <p className="m-0">{t('It must show you each change before making it. Everything is logged in the history under its name.')}</p>
+            <p className="m-0">{t('Nothing changes until someone on the team approves it under “Approvals”. The history shows which assistant asked.')}</p>
           </More>
           <More label={t('Disconnect')}>
             <p className="m-0">{before}<Link href="/account">{t('Your data')}</Link>{after}</p>

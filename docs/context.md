@@ -19,6 +19,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
 - Integrations send each collected sale once, with no personal data; one file per tool
   ([README](../src/integrations/README.md)). MCP stays apart.
+- An assistant only proposes changes; a person on the team approves them in management ([mcp.md](mcp.md)).
 - Design: see [design.md](design.md).
 
 ## Rate rules
