@@ -21,6 +21,8 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Integrations send each collected sale once, with no personal data; one file per tool
   ([README](../src/integrations/README.md)). MCP stays apart.
 - An assistant only proposes changes; a person on the team approves them in management ([mcp.md](mcp.md)).
+- Anyone may install it, with an assistant if not a developer ([install.md](install.md)); the line "Bookings by golfdevs"
+  is shown by default and may be kept or removed ([TRADEMARKS.md](../TRADEMARKS.md)).
 - Design: see [design.md](design.md).
 
 ## Rate rules
