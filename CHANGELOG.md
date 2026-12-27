@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.10.0
+
+- A guide to install golfdevs on your computer with an AI assistant ([docs/install.md](docs/install.md)).
+- The venue and home pages say "Bookings by golfdevs" at the foot, linked to golfdevs.com, like the emails.
+
 ## 0.9.2
 
 - History is shown in the reader’s language, with its dates and amounts, including what was already recorded.

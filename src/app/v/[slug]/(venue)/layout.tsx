@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Credit from '@/components/credit';
 import { getT } from '@/lib/i18n/server';
 import { venueBySlug } from '@/lib/venue';
 import VenueHeader from './venue-header';
@@ -17,7 +18,10 @@ export default async function VenueLayout({ params, children }: { params: Promis
       </div>
       <div className={`${WIDTH} pt-5 pb-[calc(2rem+env(safe-area-inset-bottom))]`}>
         {children}
-        {venue.legalName && <p className="mt-10 mb-0 text-sm"><Link href={`/v/${venue.slug}/legal`} className="text-muted-foreground">{t('Legal details')}</Link></p>}
+        <p className="mt-10 mb-0 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+          <Credit />
+          {venue.legalName && <Link href={`/v/${venue.slug}/legal`} className="text-muted-foreground">{t('Legal details')}</Link>}
+        </p>
       </div>
     </main>
   );

@@ -4,6 +4,7 @@ Start with the [README](../README.md) to run the project locally.
 
 | I want to | Read |
 | --- | --- |
+| Install it with an assistant, without being a developer | [install.md](install.md) |
 | Understand how it is put together | [architecture.md](architecture.md) |
 | Send a change | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | Change a screen or an email | [design.md](design.md) |
