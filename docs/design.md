@@ -88,6 +88,7 @@ What a designer checks after the rules are met.
 - The day strip shows occupancy as a line per day; the chosen day is summed up in words under it, without counting slots.
 - When every free slot of the day costs the same, the price is said once above the grid and the free slots are blank.
 - On a phone the header is low and up to four simulators fit without scrolling sideways.
+- At the foot, one quiet line credits golfdevs (`components/credit.tsx`), on the home page too; management has none.
 - A card's whole top opens its details (`components/card.tsx`). A paid fee says nothing.
 
 ## Management

@@ -2,6 +2,7 @@ import { CircleUserRound, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { asc } from 'drizzle-orm';
+import Credit from '@/components/credit';
 import VenueAvatar from '@/components/venue-avatar';
 import LanguageSelect from '@/components/language-select';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -71,6 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         {process.env.SOURCE_URL && <a href={process.env.SOURCE_URL} className="text-muted-foreground">{t('Source code')}</a>}
       </p>
       <div className="mt-2 flex justify-center"><LanguageSelect className="text-sm text-muted-foreground" /></div>
+      <p className="mt-6 mb-0 text-center text-sm"><Credit /></p>
     </main>
   );
 }

@@ -57,7 +57,7 @@ export function mailHtml(mail: Mail, locale: Locale = 'en') {
 <tr><td bgcolor="${blue}" style="border-radius:12px"><a href="${esc(mail.button.url)}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${esc(mail.button.label)}</a></td></tr></table>`;
 
   const footer = [
-    ...(mail.venue ? [t('Sent by {venue}', { venue: mail.venue }), t('Bookings by golfdevs')] : [t('golfdevs, indoor golf bookings')]).map(esc),
+    ...(mail.venue ? [esc(t('Sent by {venue}', { venue: mail.venue })), a('https://golfdevs.com', t('Bookings by golfdevs'), grey)] : [esc(t('golfdevs, indoor golf bookings'))]),
     ...(privacyUrl() ? [a(privacyUrl()!, t('Privacy'), grey)] : []),
   ];
 

@@ -11,6 +11,15 @@ own calendar, prices and team.
 
 Status: early (0.x). Payments are simulated or Stripe test mode: do not use it to take real money yet.
 
+## Install with an assistant
+
+Not a developer? Open an AI assistant that can run commands, such as Claude Code, and paste:
+
+    Help me install golfdevs on my computer. Get it from https://github.com/caradekid/golfdevs-platform
+    and follow docs/install.md.
+
+It sets up a copy on your computer to try it ([docs/install.md](docs/install.md)).
+
 ## Running locally
 
 Requirements: Node 22 and a running Postgres 16.
