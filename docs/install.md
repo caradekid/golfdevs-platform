@@ -73,5 +73,5 @@ To update: `git pull`, `npm install`, `npm run db:setup`. What changed is in [CH
 
 ## Before using it with a real venue
 
-Payments are simulated or Stripe test mode: it cannot take real money yet. Publishing needs accounts, keys, backups and
+On your computer payments are simulated or Stripe test mode: no real money. Publishing needs accounts, keys, backups and
 legal texts ([deploy.md](deploy.md)), and someone who looks after it.

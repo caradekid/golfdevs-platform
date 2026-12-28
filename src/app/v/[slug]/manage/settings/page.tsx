@@ -7,6 +7,7 @@ import { staffContext } from '../context';
 import ActionForm from '../form';
 import { PageHead } from '../ui';
 import PhotoForm from './photo-form';
+import { liveMode, onlinePayments } from '@/lib/env';
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 const clock = (m: number) => hhmm(m % 1440); // 24:00 is written 00:00
@@ -61,6 +62,7 @@ export default async function Settings({ params }: { params: Promise<{ slug: str
             <label>{t('Upcoming bookings per player')} <input type="number" name="maxActiveBookings" min={1} max={50} defaultValue={venue.maxActiveBookings} /></label>
             <label>{t('Cancel up to (hours before)')} <input type="number" name="cancelNoticeHours" min={0} max={168} defaultValue={venue.cancelNoticeHours} /></label>
             <label>{t('How players pay')} <select name="pay" defaultValue={venue.payAtVenue ? 'venue' : 'online'}><option value="venue">{t('At the venue')}</option><option value="online">{t('Online')}</option></select></label>
+            {liveMode() && !onlinePayments(venue) && <small>{t('Online payment starts once you connect your Stripe account.')}</small>}
           </ActionForm>
           </More>
           <More label={t('Address, logo and photo')}>

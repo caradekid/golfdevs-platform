@@ -9,6 +9,7 @@ import { euros } from '@/lib/time';
 import { currentUser, venueBySlug } from '@/lib/venue';
 import { joinWaiting, leaveWaiting, tellWaiting } from '@/lib/waiting';
 import { refresh } from 'next/cache';
+import { paysAtVenue } from '@/lib/env';
 
 export type State = { error?: string };
 
@@ -35,7 +36,7 @@ export async function confirmBooking(slug: string, moving: string | undefined, _
       await safeMail(user.email, (t) => ({
         subject: t(moving ? 'Booking changed at {venue}' : 'Booking confirmed at {venue}', { venue: venue.name }),
         venue: venue.name, title: t(moving ? 'Your booking has changed' : 'Your booking is confirmed'),
-        rows: [...bookingRows(t, venue, made), ...(venue.payAtVenue && !moving && made.priceCents > 0 ? [{ label: t('To pay at the venue'), value: euros(made.priceCents, t.locale) }] : [])],
+        rows: [...bookingRows(t, venue, made), ...(paysAtVenue(venue) && !moving && made.priceCents > 0 ? [{ label: t('To pay at the venue'), value: euros(made.priceCents, t.locale) }] : [])],
         text: moneyBack(t, refunded, made.credited), ...bookingActions(t, venue, made.id),
       }));
       await notifyTeam(venue, moving ? 'Booking changed' : 'New booking', (t) => [...bookingRows(t, venue, made), { label: t('Player'), value: user.email }]);

@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, inArray, lt, ne } from 'drizzle-orm';
 import { booking, membership, membershipPlan, payment, priceRule, resource, user } from '@/db/schema';
 import { withVenue, type Tx } from '@/db/tenant';
-import { simulatedPayments, stripeKey } from './env';
+import { paysAtVenue, simulatedPayments, stripeKey } from './env';
 import { stripe } from './stripe';
 import { BookingError, type Venue, type Tender } from './bookings';
 import { findRule, slotShares } from './pricing';
@@ -134,7 +134,7 @@ async function create(tx: Tx, v: Venue, userId: string, plan: Plan, method: 'onl
 }
 
 export function buyMembership(v: Venue, userId: string, planId: string, now = new Date()) {
-  if (v.payAtVenue) throw new BookingError('Payments here are made at the venue');
+  if (paysAtVenue(v)) throw new BookingError('Payments here are made at the venue');
   return withVenue(v.id, async (tx) => {
     const [plan] = await tx.select().from(membershipPlan).where(and(eq(membershipPlan.id, planId), eq(membershipPlan.active, true)));
     if (!plan || plan.visibility === 'staff') throw new BookingError('That plan is not on sale');

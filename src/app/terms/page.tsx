@@ -12,7 +12,7 @@ export default async function Terms() {
   const { owner, email } = legalOwner(t);
   return (
     <Shell back={{ href: '/', label: t('Venues') }} title={t('Terms of use')}>
-      <p className="m-0 mb-4 rounded-xl bg-muted px-4 py-3 text-sm">{t('Draft for the test version: it still needs a professional review.')}</p>
+      <p className="m-0 mb-4 rounded-xl bg-muted px-4 py-3 text-sm">{t('Draft: it still needs a professional review.')}</p>
       <div className="border-b">
         <More label={t('Who is who')}>
           <p className="m-0">{t('This website is run by {owner}. Each venue sets its prices and rules, and it is the venue that sells you its bookings, packs, subscriptions and events.', { owner })}</p>

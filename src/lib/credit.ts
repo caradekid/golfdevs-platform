@@ -5,6 +5,7 @@ import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, type Venue } from './bookings';
 import { memberBenefit } from './membership';
 import { dayIn, euros } from './time';
+import { paysAtVenue } from './env';
 
 export const GIFT_DAYS = 365;
 export const GIFT_MIN = 1000;
@@ -151,7 +152,7 @@ async function charge(tx: Tx, v: Venue, creditId: string, cents: number) {
 
 /** Where players pay at the venue, packs are sold at the desk and no gift cards online. */
 function onlineOnly(v: Venue) {
-  if (v.payAtVenue) throw new BookingError('Payments here are made at the venue');
+  if (paysAtVenue(v)) throw new BookingError('Payments here are made at the venue');
 }
 
 /** A pack has no credit until it is paid for. */

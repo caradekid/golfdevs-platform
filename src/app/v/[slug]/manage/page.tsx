@@ -15,6 +15,7 @@ import SeriesForm from './series-form';
 import ActionForm from './form';
 import Tender from './tender';
 import Week from './week';
+import { paysAtVenue } from '@/lib/env';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -126,7 +127,7 @@ export default async function Calendar({ params, searchParams }: Props) {
           )}
           <More label={t('Details')}>
             <p className="m-0">{t(person(selected.email))}<br />{t('Players: {count}', { count: selected.players })}{extrasOf(selected.id) && <><br />{t('Extras: {list}', { list: extrasOf(selected.id) })}</>}</p>
-            {!venue.payAtVenue && selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
+            {!paysAtVenue(venue) && selected.paymentStatus === 'pending' && selected.status === 'confirmed' && (
               <p className="m-0 break-all">{t('Payment link:')} <Link href={`/v/${slug}/pay/${selected.paymentId}`}>/v/{slug}/pay/{selected.paymentId}</Link></p>
             )}
           </More>
@@ -201,9 +202,9 @@ export default async function Calendar({ params, searchParams }: Props) {
                 </label>
                 <label>{t('Players')} <input type="number" name="players" min={1} max={anyCell ? Math.max(...sims.map((r) => r.capacity)) : newSim.capacity} defaultValue={1} /></label>
                 <label>{t('Payment')}
-                  <select name="pay" defaultValue={venue.payAtVenue ? 'later' : 'cash'}>
+                  <select name="pay" defaultValue={paysAtVenue(venue) ? 'later' : 'cash'}>
                     <option value="later">{t('Pay at the venue')}</option><option value="cash">{t('Paid in cash')}</option><option value="card">{t('Paid by card')}</option>
-                    {!venue.payAtVenue && <option value="link">{t('Send payment link')}</option>}
+                    {!paysAtVenue(venue) && <option value="link">{t('Send payment link')}</option>}
                   </select>
                 </label>
               </More>

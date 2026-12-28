@@ -355,6 +355,8 @@ export const manage: Messages = {
   'View venue page': ['Ver página del local', 'Veure la pàgina del local', 'Ver páxina do local'],
   'Subscribers': ['Suscriptores', 'Subscriptors', 'Subscritores'],
   'Connected: online payments go to your Stripe account.': ['Conectado: los pagos online llegan a tu cuenta de Stripe.', 'Connectat: els pagaments en línia arriben al teu compte de Stripe.', 'Conectado: os pagos en liña chegan á túa conta de Stripe.'],
+  'Online payment starts once you connect your Stripe account.': ['El pago online empieza cuando conectes tu cuenta de Stripe.', 'El pagament en línia comença quan connectis el teu compte de Stripe.', 'O pagamento en liña empeza cando conectes a túa conta de Stripe.'],
+  'To charge online, set “How players pay” to “Online” in Settings.': ['Para cobrar online, pon «Cómo pagan los jugadores» en «Online» dentro de Ajustes.', 'Per cobrar en línia, posa «Com paguen els jugadors» en «En línia» dins de Configuració.', 'Para cobrar en liña, pon «Como pagan os xogadores» en «En liña» dentro de Axustes.'],
   'Connect Stripe': ['Conectar Stripe', 'Connecta Stripe', 'Conectar Stripe'],
   'Finish in Stripe': ['Terminar en Stripe', 'Acaba a Stripe', 'Rematar en Stripe'],
   'Get online payments into your own Stripe account.': ['Recibe los pagos online en tu propia cuenta de Stripe.', 'Rep els pagaments en línia al teu propi compte de Stripe.', 'Recibe os pagos en liña na túa propia conta de Stripe.'],

@@ -20,7 +20,12 @@ export default async function Stripe({ params }: { params: Promise<{ slug: strin
       </Link>
       <h1 className="mt-0">Stripe</h1>
       <article className="panel">
-        {state === 'ready' ? <p className="m-0">{t('Connected: online payments go to your Stripe account.')}</p> : (
+        {state === 'ready' ? (
+          <>
+            <p className="m-0">{t('Connected: online payments go to your Stripe account.')}</p>
+            {venue.payAtVenue && <p className="mb-0 mt-3 text-sm">{t('To charge online, set “How players pay” to “Online” in Settings.')}</p>}
+          </>
+        ) : (
           <ActionForm slug={slug} op="stripe" submit={state === 'none' ? t('Connect Stripe') : t('Finish in Stripe')}>
             <p className="m-0 mb-3">{state === 'none' ? t('Get online payments into your own Stripe account.') : t('Stripe still needs some details before it can take cards.')}</p>
           </ActionForm>

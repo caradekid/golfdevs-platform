@@ -16,6 +16,8 @@ Starting point for picking it up (person or assistant): what has been decided an
 
 - Two invented example venues (Norte Indoor Golf and Canary Swing).
 - Simulated payments, or Stripe in test mode if there is a key ([stripe.md](stripe.md)); never live keys in development.
+- Real money only on a published site with `PAGOS_REALES=si`, into each venue's own Stripe account; an unconnected venue
+  takes payment at the venue. The platform takes no commission.
 - No hardware (locks, simulator lock screens): venues have staff.
 - Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
 - Integrations send each collected sale once, with no personal data; one file per tool
@@ -61,7 +63,8 @@ Existing bookings do not change. The calculation is in `src/lib/pricing.ts`.
   with an email it is a separate account.
 - Signing up a venue: [onboarding.md](onboarding.md).
 - A production environment separate from the test site, with backups that have been restored ([deploy.md](deploy.md)).
-- Real payments: each venue's own Stripe account before charging, named in the privacy notice.
+- Real payments are built but not tried with a real charge: follow [stripe.md](stripe.md#taking-real-money) on the real
+  site and make one small booking and refund.
 - Legal: privacy ([privacy.md](privacy.md)) and terms of use (`/terms`) are drafts for a professional to review. Proposed
   answers are written in and still need that review: 18 to pay, prices include VAT, 14 days to withdraw from online
   subscriptions, packs and gift cards (unused part back), no refund of credit after that, transfers under the Data Privacy

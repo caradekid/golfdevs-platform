@@ -10,7 +10,7 @@ import { alert } from '@/lib/alerts';
 import { completeCheckout, payOnSite, returnFromStripe, startCheckout, syncRefunds } from '@/lib/checkout';
 import { buyMembership, myMembership, setLeaving } from '@/lib/membership';
 import { subscriptionEvent } from '@/lib/renewals';
-import { configProblems, stripeKey } from '@/lib/env';
+import { configProblems, liveMode, onlinePayments, paysAtVenue, stripeKey } from '@/lib/env';
 import { form, signedByStripe } from '@/lib/stripe';
 
 vi.mock('@/lib/alerts', () => ({ alert: vi.fn() }));
@@ -249,11 +249,43 @@ describe('Stripe webhooks and keys', () => {
     expect(signedByStripe('{}', sign('{}', at), '', now)).toBe(false);
   });
 
-  it('never uses a live key, and a published site has to ask for test payments', () => {
+  it('does not use a live key unasked, and a published site has to ask for test payments', () => {
     expect(stripeKey({ STRIPE_SECRET_KEY: 'sk_live_x' })).toBeUndefined();
     expect(stripeKey({ NODE_ENV: 'production', STRIPE_SECRET_KEY: 'sk_test_x' })).toBeUndefined();
     expect(stripeKey({ NODE_ENV: 'production', PAGOS_SIMULADOS: 'si', STRIPE_SECRET_KEY: 'sk_test_x' })).toBe('sk_test_x');
-    expect(configProblems({ BETTER_AUTH_URL: 'https://x.example', STRIPE_SECRET_KEY: 'sk_live_x' }).join()).toContain('test keys only');
+    expect(configProblems({ BETTER_AUTH_URL: 'https://x.example', STRIPE_SECRET_KEY: 'sk_live_x' }).join()).toContain('PAGOS_REALES');
+  });
+
+  const real = { NODE_ENV: 'production', PAGOS_REALES: 'si', STRIPE_SECRET_KEY: 'sk_live_x', BETTER_AUTH_URL: 'https://x.example' };
+  const unconnected = { payAtVenue: false, stripeReady: false, stripeAccount: null };
+
+  it('uses a live key only on a published site that asks for real money', () => {
+    expect(stripeKey(real)).toBe('sk_live_x');
+    for (const other of [
+      { PAGOS_REALES: undefined }, { PAGOS_SIMULADOS: 'si' }, { NODE_ENV: 'development' },
+      { VERCEL_ENV: 'preview' }, { BETTER_AUTH_URL: 'http://localhost:3000' },
+    ]) expect(liveMode({ ...real, ...other })).toBe(false);
+    expect(configProblems({ ...real, STRIPE_WEBHOOK_SECRET: 'w' }).join()).toContain('STRIPE_CONNECT_WEBHOOK_SECRET');
+  });
+
+  it('with real money, a venue without its own account takes payment at the venue', () => {
+    expect(onlinePayments(unconnected, real)).toBe(false);
+    expect(paysAtVenue(unconnected, real)).toBe(true);
+    expect(paysAtVenue({ payAtVenue: false, stripeReady: true, stripeAccount: 'acct_club' }, real)).toBe(false);
+  });
+
+  it('never opens a real charge in the platform’s own account', async () => {
+    await a().update(venue).set({ stripeAccount: null, stripeReady: false }).where(eq(venue.id, v.id));
+    const { paymentId } = await hold(1200);
+    for (const [key, value] of Object.entries(real)) vi.stubEnv(key, value);
+    vi.stubEnv('PAGOS_SIMULADOS', '');
+    calls.length = 0;
+    await expect(startCheckout(v, paymentId!, {}, 2000)).rejects.toThrow('Payments here are made at the venue');
+    await expect(payOnSite(v, paymentId!, {}, 2000)).rejects.toThrow('Payments here are made at the venue');
+    expect(calls).toEqual([]);
+    vi.unstubAllEnvs();
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_fake');
+    expect((await state(paymentId!)).status).toBe('pending');
   });
 
   it('sends the data the way Stripe wants it', () => {
