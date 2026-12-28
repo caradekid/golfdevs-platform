@@ -2,6 +2,10 @@
 
 Address: `<BETTER_AUTH_URL>/api/mcp` (locally, `http://localhost:3000/api/mcp`).
 
+It is **off at every venue** until its owner turns it on, under "Integrations" → "Claude and other assistants". While it is
+off the venue is not listed, every query and proposal about it is refused, and turning it off discards what was waiting.
+The history shows who turned it on or off, and when.
+
 The address is also in management, under "More" → "Connect assistant".
 
 With Claude Code:

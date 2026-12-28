@@ -164,6 +164,8 @@ export const venue = pgTable('venue', {
   stripeReady: boolean('stripe_ready').notNull().default(false),
   // Players book without a card and pay when they arrive; nothing is sold online
   payAtVenue: boolean('pay_at_venue').notNull().default(false),
+  // Whether the team can connect an AI assistant to this venue. Off until its owner turns it on
+  assistant: boolean('assistant').notNull().default(false),
 }, (t) => [check('venue_slot', sql`${t.slotMinutes} in (15, 30, 60)`)]);
 
 const venueId = () => uuid('venue_id').notNull().references(() => venue.id, { onDelete: 'cascade' });

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DurationPrice, GroupPrice } from './pricing';
 import { and, asc, desc, eq, gt, inArray, lt, ne, sql, isNull, lte, like } from 'drizzle-orm';
-import { addon, auditLog, booking, bookingItem, closure, credit, creditPack, discountCode, event, openingHours, payment, priceRule, resource, user, venue, venueLogo, venueMember, venuePhoto, clientNote } from '@/db/schema';
+import { addon, auditLog, booking, bookingItem, closure, credit, creditPack, discountCode, event, openingHours, payment, priceRule, proposal, resource, user, venue, venueLogo, venueMember, venuePhoto, clientNote } from '@/db/schema';
 import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, cancelIn, carry, insert, locked, release, type Request, type Venue, type Tender } from './bookings';
 import { giveBack, spendOnCharge, spentOn, takeFor, activate } from './credit';
@@ -468,6 +468,16 @@ export function setOffer(v: Venue, actorId: string, kind: 'pack' | 'code' | 'add
     const table = kind === 'pack' ? creditPack : kind === 'code' ? discountCode : addon;
     await tx.update(table).set({ active }).where(eq(table.id, id));
     await log(tx, v, actorId, ({ pack: 'Pack changed', code: 'Code changed', addon: 'Extra changed' } as const)[kind], active ? 'enabled' : 'disabled');
+  });
+}
+
+/** Off means nothing of this venue reaches an assistant, and nothing one asked for can be approved. */
+export function saveAssistant(v: Venue, actorId: string, on: boolean) {
+  return as(v, actorId, owner, async (tx) => {
+    const changed = await tx.update(venue).set({ assistant: on }).where(and(eq(venue.id, v.id), ne(venue.assistant, on))).returning({ id: venue.id });
+    if (!changed.length) return;
+    if (!on) await tx.delete(proposal).where(eq(proposal.venueId, v.id));
+    await log(tx, v, actorId, on ? 'Assistant turned on' : 'Assistant turned off', '');
   });
 }
 

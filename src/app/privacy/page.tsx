@@ -40,7 +40,7 @@ export default async function Privacy() {
           <p className="m-0">{t('Some of them are in the United States, so data travels there with the safeguards European law requires (the EU-US Data Privacy Framework or standard contractual clauses).')}</p>
         </More>
         <More label={t('AI assistants')}>
-          <p className="m-0">{t('The venue team can connect their assistant to check the calendar and figures. That means your name and bookings may reach the assistant’s provider. Your email is not sent.')}</p>
+          <p className="m-0">{t('If a venue turns assistants on, its team can connect one to check the calendar and figures. Your name and bookings may then reach the assistant’s provider. Your email is not sent.')}</p>
         </More>
         <More label={t('Cookies')}>
           <p className="m-0">{t('One to keep you signed in and, if you choose a language, one to remember it. No analytics or advertising cookies.')}</p>

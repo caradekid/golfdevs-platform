@@ -6,7 +6,7 @@ import { consentFor } from '@/lib/apps';
 import { auth } from '@/lib/auth';
 import { BookingError } from '@/lib/bookings';
 import { MCP_RESOURCE, MCP_SCOPE, MCP_WRITE_SCOPE } from '@/lib/mcp-config';
-import { calendarFor, freeSlots, monthReport, myVenues } from '@/lib/mcp-data';
+import { assistantVenues, calendarFor, freeSlots, monthReport } from '@/lib/mcp-data';
 import { change, type Change } from '@/lib/mcp-write';
 import { allow } from '@/lib/throttle';
 
@@ -33,7 +33,7 @@ function server(userId: string, app: { id: string; name: string; canWrite: boole
   const day = z.string().optional().describe('YYYY-MM-DD; if omitted, today at the venue');
 
   mcp.registerTool('my_venues', { description: 'Venues you work at and your role in each.', inputSchema: z.object({}), annotations: READ },
-    () => reply(async () => (await myVenues(userId)).map(({ venue, role }) => ({ venue: venue.slug, name: venue.name, role: role === 'owner' ? 'owner' : 'staff', timezone: venue.timezone }))));
+    () => reply(async () => (await assistantVenues(userId)).map(({ venue, role }) => ({ venue: venue.slug, name: venue.name, role: role === 'owner' ? 'owner' : 'staff', timezone: venue.timezone }))));
   mcp.registerTool('calendar', { description: `Bookings for a day. ${UNTRUSTED}`, inputSchema: z.object({ venue, day }), annotations: READ },
     (a) => reply(() => calendarFor(userId, a.venue, a.day)));
   mcp.registerTool('free_slots', { description: 'Free periods per simulator on a day.', inputSchema: z.object({ venue, day }), annotations: READ },

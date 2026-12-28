@@ -240,6 +240,9 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
           payAtVenue: text(f, 'pay') === 'venue',
         });
         break;
+      case 'assistant':
+        await staff.saveAssistant(venue, user.id, text(f, 'on') === 'yes');
+        break;
       case 'address':
         await staff.saveAddress(venue, user.id, text(f, 'address'));
         break;

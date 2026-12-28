@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.11.0
+
+- The AI assistant connection is off at every venue until its owner turns it on. While it is off, nothing from that venue reaches an assistant. Venues that had one connected have to turn it on again.
+
 ## 0.10.0
 
 - A guide to install golfdevs on your computer with an AI assistant ([docs/install.md](docs/install.md)).
