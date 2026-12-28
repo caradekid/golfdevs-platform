@@ -28,7 +28,7 @@ export function periodFor(started: Date, at: Date) {
   return { from: addMonths(started, k), to: addMonths(started, k + 1) };
 }
 
-async function usedMinutes(tx: Tx, membershipId: string, from: Date, to: Date, except?: string) {
+export async function usedMinutes(tx: Tx, membershipId: string, from: Date, to: Date, except?: string) {
   const rows = await tx.select({ id: booking.id, minutes: booking.includedMinutes }).from(booking).where(and(
     eq(booking.membershipId, membershipId), ne(booking.status, 'cancelled'), gte(booking.startsAt, from), lt(booking.startsAt, to)));
   return rows.filter((r) => r.id !== except).reduce((sum, r) => sum + r.minutes, 0);

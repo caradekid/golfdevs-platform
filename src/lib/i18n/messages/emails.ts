@@ -114,4 +114,10 @@ export const emails: Messages = {
   'Whoever books it first gets it.': ['Se la queda quien la reserve primero.', 'Se la queda qui la reservi primer.', 'Lévaa quen a reserve primeiro.'],
   'Book this time': ['Reservar esta hora', 'Reserva aquesta hora', 'Reservar esta hora'],
   'To pay at the venue': ['A pagar en el local', 'A pagar al local', 'A pagar no local'],
+  'We’ve received your withdrawal at {venue}': ['Hemos recibido tu desistimiento en {venue}', 'Hem rebut el teu desistiment a {venue}', 'Recibimos a túa desistencia en {venue}'],
+  'Your withdrawal is confirmed': ['Tu desistimiento está confirmado', 'El teu desistiment està confirmat', 'A túa desistencia está confirmada'],
+  'Refund': ['Devolución', 'Devolució', 'Devolución'],
+  'Withdrawn on': ['Desistido el', 'Desistit el', 'Desistido o'],
+  'The refund goes back to the card you paid with.': ['La devolución llega a la tarjeta con la que pagaste.', 'La devolució arriba a la targeta amb què vas pagar.', 'A devolución chega á tarxeta coa que pagaches.'],
+  'Upcoming bookings at the subscriber price': ['Próximas reservas con precio de suscripción', 'Pròximes reserves amb preu de subscripció', 'Próximas reservas co prezo de subscrición'],
 };

@@ -31,10 +31,10 @@ export default async function Terms() {
           <p className="m-0">{t('You can withdraw, with a refund, until the same notice before the first date.')}</p>
         </More>
         <More label={t('Subscriptions')}>
-          <p className="m-0">{t('They are charged every month until you cancel. You can cancel at any time and keep the benefits until the end of the month already paid. If you subscribe online, you can also withdraw within 14 days by writing to the venue, and you get back what you have not used.')}</p>
+          <p className="m-0">{t('They are charged every month until you cancel. You can cancel at any time and keep the benefits until the end of the month already paid. If you subscribe online, you can also withdraw within 14 days with “Withdraw from contract here” at the foot of the venue page, and you get back what you have not used.')}</p>
         </More>
         <More label={t('Packs and gift cards')}>
-          <p className="m-0">{t('Their credit can be used at the venue that sold it, for the time shown when you buy. A gift card belongs to whoever redeems its code. If you buy online, you can withdraw within 14 days by writing to the venue, and you get back the unused part. After that, credit is not refunded.')}</p>
+          <p className="m-0">{t('Their credit can be used at the venue that sold it, for the time shown when you buy. A gift card belongs to whoever redeems its code. If you buy online, you can withdraw within 14 days with “Withdraw from contract here” at the foot of the venue page, and you get back the unused part. After that, credit is not refunded.')}</p>
         </More>
         <More label={t('Complaints')}>
           <p className="m-0">{t('Speak to the venue first; it has official complaint forms. You can also write to {email} or go to your consumer office. Spanish law applies, and you can go to the courts where you live.', { email })}</p>

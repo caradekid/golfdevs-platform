@@ -73,4 +73,5 @@ export const history: Messages = {
   'bookings cancelled: {count}': ['reservas canceladas: {count}', 'reserves cancel·lades: {count}', 'reservas canceladas: {count}'],
   'Bookings: {count}': ['Reservas: {count}', 'Reserves: {count}', 'Reservas: {count}'],
   'owner: {email}': ['propietario: {email}', 'propietari: {email}', 'propietario: {email}'],
+  'Purchase withdrawn': ['Desistimiento de una compra', 'Desistiment d’una compra', 'Desistencia dunha compra'],
 };

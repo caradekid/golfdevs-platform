@@ -68,8 +68,9 @@ Existing bookings do not change. The calculation is in `src/lib/pricing.ts`.
 - Legal: privacy ([privacy.md](privacy.md)) and terms of use (`/terms`) are drafts for a professional to review. Proposed
   answers are written in and still need that review: 18 to pay, prices include VAT, 14 days to withdraw from online
   subscriptions, packs and gift cards (unused part back), no refund of credit after that, transfers under the Data Privacy
-  Framework or standard clauses, 6 years of accounting records. Before selling online there: a withdrawal button
-  (RDL 44/2026, from 25 January 2027). Each venue writes its own business details in Settings.
+  Framework or standard clauses, 6 years of accounting records. The withdrawal button required from 25 January
+  2027 (RDL 44/2026) is built; the review has to confirm how the refund is worked out (packs: by credit unused;
+  subscriptions: by days or hours gone, whichever is more) and that bookings already made keep the subscriber price. Each venue writes its own business details in Settings.
   Before a real venue: the owner's `LEGAL_TAX_ID` and `LEGAL_ADDRESS`. Invoices go through the integrations.
 - Outage watch: UptimeRobot on `/api/health` is set up ([deploy.md](deploy.md)). DMARC is published for golfdevs.app, and
   the owner's name and email show on `/privacy` and `/terms`.
