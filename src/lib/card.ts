@@ -38,13 +38,17 @@ export async function startCardChange(v: Venue, userId: string, language: Locale
  */
 export async function finishCardChange(v: Venue, sessionId: string, { userId, account }: { userId?: string; account?: string | null }) {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return false;
-  const session = await stripe<{ mode: string; status: string; metadata?: { venue?: string; subscription?: string }; setup_intent?: { payment_method: string | null } }>(
+  const session = await stripe<{ created: number; mode: string; status: string; metadata?: { venue?: string; subscription?: string }; setup_intent?: { payment_method: string | null } }>(
     `checkout/sessions/${sessionId}?expand[]=setup_intent`, undefined, { account });
   const { venue, subscription } = session.metadata ?? {};
   const card = session.setup_intent?.payment_method;
   if (session.mode !== 'setup' || session.status !== 'complete' || venue !== v.slug || !subscription || !card) return false;
   const [m] = await withVenue(v.id, (tx) => tx.select().from(membership).where(eq(membership.stripeSubscription, subscription)));
   if (!m || m.stripeAccount !== (account ?? null) || (userId && m.userId !== userId)) return false;
-  await stripe(`subscriptions/${subscription}`, { default_payment_method: card }, { account });
+  // An old return link or a late webhook must not bring a replaced card back
+  const { metadata } = await stripe<{ metadata: { card_at?: string } }>(`subscriptions/${subscription}`, undefined, { account });
+  const last = Number(metadata.card_at ?? 0);
+  if (session.created <= last) return session.created === last;
+  await stripe(`subscriptions/${subscription}`, { default_payment_method: card, metadata: { card_at: String(session.created) } }, { account });
   return true;
 }
