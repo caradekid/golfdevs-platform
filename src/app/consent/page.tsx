@@ -27,7 +27,8 @@ export default async function Consent({ searchParams }: { searchParams: Promise<
   const user = await currentUser();
   if (!user) redirect(`/sign-in?${oauthQuery}`);
   const client = await auth.api.getOAuthClientPublic({ query: { client_id: query.get('client_id')! }, headers: await headers() });
-  const venues = await myVenues(user.id);
+  const team = await myVenues(user.id);
+  const venues = team.filter((v) => v.venue.assistant);
   const asked = (query.get('scope') ?? '').split(' ');
   const wantsChanges = asked.includes(MCP_WRITE_SCOPE);
   const readOnly = asked.filter((s) => s !== MCP_WRITE_SCOPE).join(' ');
@@ -37,7 +38,9 @@ export default async function Consent({ searchParams }: { searchParams: Promise<
     <main className="fade-in mx-auto max-w-sm px-4 py-10">
       <h1 className="m-0 mb-2 text-2xl font-semibold">{t('Connect “{app}”?', { app: client.client_name || t('an app') })}</h1>
       {venues.length === 0 ? (
-        <p>{t('Only venue team members can connect apps, and {email} isn’t on any team.', { email: user.email })}</p>
+        <p>{team.length === 0
+          ? t('Only venue team members can connect apps, and {email} isn’t on any team.', { email: user.email })
+          : t('The assistant is off at your venues. Only an owner can turn it on, under “Integrations”.')}</p>
       ) : (
         <>
           <p className="m-0 mb-1">{bold(t('It will be able to **read**:'))}</p>

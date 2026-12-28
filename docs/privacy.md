@@ -6,7 +6,7 @@
 - Security headers (`next.config.ts`).
 - Sign-in links: stored hashed; at most 30 per IP, 5 per email address from one IP and 20 per email address, every 10 minutes.
 - There is only one cookie, the session one: no cookie banner is needed.
-- Assistant connection (MCP): with the person's permission, read-only unless they also allow changes, no email addresses, revocable at `/account`. See [mcp.md](mcp.md).
+- Assistant connection (MCP): off at each venue until its owner turns it on; then, with the person's permission, read-only unless they also allow changes, no email addresses, revocable at `/account`. See [mcp.md](mcp.md).
 
 ## Still needed before publishing
 - [ ] Data controller details (company name, tax ID, contact) and legal review of the notice.

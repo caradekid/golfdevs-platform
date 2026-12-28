@@ -1,0 +1,1 @@
+ALTER TABLE "venue" ADD COLUMN "assistant" boolean DEFAULT false NOT NULL;

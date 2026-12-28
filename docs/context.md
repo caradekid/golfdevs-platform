@@ -20,6 +20,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
 - Integrations send each collected sale once, with no personal data; one file per tool
   ([README](../src/integrations/README.md)). MCP stays apart.
+- The assistant is off at each venue until its owner turns it on; no feature flag service for it.
 - An assistant only proposes changes; a person on the team approves them in management ([mcp.md](mcp.md)).
 - Anyone may install it, with an assistant if not a developer ([install.md](install.md)); the line "Bookings by golfdevs"
   is shown by default and may be kept or removed ([TRADEMARKS.md](../TRADEMARKS.md)).

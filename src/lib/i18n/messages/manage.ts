@@ -412,4 +412,8 @@ export const manage: Messages = {
   'Email (optional)': ['Correo (opcional)', 'Correu (opcional)', 'Correo (opcional)'],
   'Mobile (optional)': ['Móvil (opcional)', 'Mòbil (opcional)', 'Móbil (opcional)'],
   'No email': ['Sin correo', 'Sense correu', 'Sen correo'],
+  'It is off: nothing from {venue} reaches any assistant.': ['Está apagado: ningún dato de {venue} llega a un asistente.', 'Està apagat: cap dada de {venue} arriba a un assistent.', 'Está apagado: ningún dato de {venue} chega a un asistente.'],
+  'It is off. Only the owner can turn it on.': ['Está apagado. Solo el propietario puede encenderlo.', 'Està apagat. Només el propietari el pot encendre.', 'Está apagado. Só o propietario pode acendelo.'],
+  'Turn off assistant': ['Apagar asistente', 'Apaga l’assistent', 'Apagar o asistente'],
+  'Turn on assistant': ['Encender asistente', 'Encén l’assistent', 'Acender o asistente'],
 };

@@ -20,9 +20,15 @@ export async function myVenues(userId: string) {
   return found;
 }
 
+/** Of those, the ones whose owner has turned the assistant on: the only ones an assistant learns about. */
+export const assistantVenues = async (userId: string) => (await myVenues(userId)).filter((x) => x.venue.assistant);
+
+export const ASSISTANT_OFF = 'The assistant is turned off at this venue';
+
 export async function mine(userId: string, slug: string) {
   const found = (await myVenues(userId)).find((x) => x.venue.slug === slug);
   if (!found) throw new BookingError('You do not have access to that venue');
+  if (!found.venue.assistant) throw new BookingError(ASSISTANT_OFF);
   return found;
 }
 

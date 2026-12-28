@@ -6,7 +6,7 @@ import { INTL, type T } from './i18n';
 import { euros } from './time';
 
 export const ACTIONS = [
-  'Address changed', 'Attendance changed', 'Booking cancelled', 'Booking created', 'Business details changed',
+  'Address changed', 'Assistant turned off', 'Assistant turned on', 'Attendance changed', 'Booking cancelled', 'Booking created', 'Business details changed',
   'Cancellation undone', 'Client details changed', 'Client note changed', 'Client note removed', 'Clients imported',
   'Closure added', 'Closure removed', 'Code changed', 'Code created', 'Collected at the venue', 'Event cancelled',
   'Event changed', 'Event created', 'Extra changed', 'Extra created', 'Extra sold', 'Fee collected at the venue',

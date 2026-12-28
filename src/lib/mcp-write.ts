@@ -1,8 +1,9 @@
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
-import { booking, closure, proposal, resource, user } from '@/db/schema';
+import { db } from '@/db/client';
+import { booking, closure, proposal, resource, user, venue } from '@/db/schema';
 import { asAssistant, withVenue } from '@/db/tenant';
 import { BookingError, type Venue } from './bookings';
-import { customer, mine, validDay } from './mcp-data';
+import { ASSISTANT_OFF, customer, mine, validDay } from './mcp-data';
 import { bookedMail, cancelledMail, movedMail, venueUrl, when } from './notify';
 import { tellWaiting } from './waiting';
 import { addClosure, as, checkNoMoney, emailOf, removeClosure, staffBook, staffCancel, staffMove, team } from './staff';
@@ -156,6 +157,8 @@ export async function discard(v: Venue, actorId: string, id: string, now = new D
 
 /** Does what was proposed, checking it all again: things may have changed since it was asked for. */
 export async function approve(v: Venue, actorId: string, id: string, now = new Date()) {
+  const [current] = await db.select({ on: venue.assistant }).from(venue).where(eq(venue.id, v.id));
+  if (!current?.on) throw new BookingError(ASSISTANT_OFF);
   // Taken out first, so that two clicks cannot do it twice
   const [taken] = await as(v, actorId, team, (tx) => tx.delete(proposal).where(waitingFor(now, id)).returning());
   if (!taken) throw new BookingError(GONE);

@@ -2,6 +2,8 @@ import type { Messages } from '..';
 
 export const history: Messages = {
   'Address changed': ['Dirección cambiada', 'Adreça canviada', 'Enderezo cambiado'],
+  'Assistant turned off': ['Asistente apagado', 'Assistent apagat', 'Asistente apagado'],
+  'Assistant turned on': ['Asistente encendido', 'Assistent encès', 'Asistente acendido'],
   'Attendance changed': ['Asistencia cambiada', 'Assistència canviada', 'Asistencia cambiada'],
   'Booking created': ['Reserva creada', 'Reserva creada', 'Reserva creada'],
   'Business details changed': ['Datos fiscales cambiados', 'Dades fiscals canviades', 'Datos fiscais cambiados'],

@@ -414,6 +414,20 @@
       "when": 1798288618008,
       "tag": "0058_pago_en_el_local_permiso",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798453814336,
+      "tag": "0059_asistente_por_centro",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798453814939,
+      "tag": "0060_asistente_por_centro_permiso",
+      "breakpoints": true
     }
   ]
 }
