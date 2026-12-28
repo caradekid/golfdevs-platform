@@ -8,16 +8,21 @@ import { planText } from '@/lib/plan-text';
 import { euros } from '@/lib/time';
 import { currentUser, publicResources, venueBySlug } from '@/lib/venue';
 import Button from './button';
-import { paysAtVenue } from '@/lib/env';
+import { finishCardChange } from '@/lib/card';
+import { paysAtVenue, stripeKey } from '@/lib/env';
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ plan?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ plan?: string; card?: string }> };
 
 export default async function Members({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { plan } = await searchParams;
+  const { plan, card } = await searchParams;
   const venue = await venueBySlug(slug);
   const t = await getT();
   const user = await currentUser();
+  // Back from typing a new card. If Stripe doesn’t answer, its webhook will apply it
+  const changed = !!user && !!card && !!stripeKey() && await myMembership(venue, user.id)
+    .then((m) => m && finishCardChange(venue, card, { userId: user.id, account: m.stripeAccount }))
+    .catch((error) => { console.error('stripe', error); return false; });
   const sims = await publicResources(venue);
   const mine = user ? await myMembership(venue, user.id) : null;
   const plans = mine ? [] : await plansFor(venue, plan);
@@ -39,6 +44,8 @@ export default async function Members({ params, searchParams }: Props) {
     <>
       <h2 className="sr-only">{mine ? t('Your subscription') : t('Subscribe')}</h2>
       {!user && <p className="mt-0 text-sm"><Link href={`/sign-in?back=/v/${slug}/members${plan ? `?plan=${plan}` : ''}`}>{t('Sign in to subscribe or see your fee')}</Link></p>}
+
+      {changed && <p className="mt-0 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground" role="status">{t('Done. Your next fees will be charged to the new card.')}</p>}
 
       {mine && (
         <article className="rounded-2xl border px-4">
@@ -68,6 +75,11 @@ export default async function Members({ params, searchParams }: Props) {
               </details>
             )}
           </More>
+          {!mine.endsAt && mine.stripeSubscription && stripeKey() && (
+            <More label={t('Payment card')}>
+              <Button slug={slug} op="card" id="" label={t('Change card')} primary={false} />
+            </More>
+          )}
           {!mine.endsAt && (
             <More label={t('Cancel subscription')}>
               <p className="m-0 text-muted-foreground">{t('Your subscription lasts until the end of the paid month.')}</p>

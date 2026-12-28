@@ -172,6 +172,7 @@ export function myMembership(v: Venue, userId: string, now = new Date()) {
 /** Cancel at the end of the paid month, or undo it. */
 async function setEnd(tx: Tx, v: Venue, actorId: string, m: Membership, leave: boolean, now: Date) {
   const endsAt = leave ? periodFor(m.startedAt!, now).to : null;
+  if (!leave && m.stripeAccount && m.stripeAccount !== v.stripeAccount) throw new BookingError('This venue no longer charges that way: subscribe again when yours ends');
   if (endsAt) {
     const later = await tx.select({ id: booking.id }).from(booking)
       .where(and(eq(booking.membershipId, m.id), ne(booking.status, 'cancelled'), gte(booking.startsAt, endsAt)));

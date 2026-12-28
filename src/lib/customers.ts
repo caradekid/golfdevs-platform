@@ -10,6 +10,8 @@ import { stripe, StripeError } from './stripe';
 export async function customerFor(v: Venue, userId: string, email: string, account: string | null) {
   const [known] = await withVenue(v.id, (tx) => tx.select().from(stripeCustomer).where(eq(stripeCustomer.userId, userId)));
   if (known && known.account === account) return known.customer;
+  // From an account the venue has since disconnected: noted, so that Stripe still forgets it
+  if (known?.account) await db.insert(stripeLeftover).values({ customer: known.customer, account: known.account }).onConflictDoNothing();
   const made = await stripe<{ id: string }>('customers', { email }, { account });
   await withVenue(v.id, (tx) => tx.insert(stripeCustomer).values({ venueId: v.id, userId, account, customer: made.id })
     .onConflictDoUpdate({ target: [stripeCustomer.venueId, stripeCustomer.userId], set: { account, customer: made.id } }));

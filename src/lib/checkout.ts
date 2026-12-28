@@ -137,13 +137,22 @@ export async function completeCheckout(sessionId: string, now = new Date(), acco
   if (session.payment_status !== 'paid' || !intent || !slug || !paymentId) return { result: 'unpaid' };
   const [v] = await db.select().from(venue).where(eq(venue.slug, slug));
   // A venue can write any metadata in its own account: it only counts for its own payments
-  if (!v || (account && account !== v.stripeAccount)) return { result: 'unpaid' };
+  const gone = !!v && !!account && account !== v.stripeAccount;
+  // An account the venue has since disconnected only counts for pages we opened in it
+  const opened = gone ? (await withVenue(v.id, (tx) => tx.select().from(payment).where(and(eq(payment.stripeSession, sessionId), eq(payment.stripeAccount, account!)))))[0] : undefined;
+  if (!v || (gone && opened?.id !== paymentId)) return { result: 'unpaid' };
 
   // Nothing to deliver: the money goes back and the card is not charged again
   const undo = async () => {
     if (subscription) await endSubscription(subscription, account);
     await refundAll(intent, account);
   };
+
+  // Paid after the venue disconnected the account: nothing is delivered there any more
+  if (gone && opened!.status === 'pending') {
+    await undo();
+    return { result: 'refunded', paymentId };
+  }
 
   let done;
   try {

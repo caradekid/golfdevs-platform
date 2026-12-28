@@ -8,7 +8,7 @@ import { calendarUrl } from '@/lib/calendar';
 import { getT } from '@/lib/i18n/server';
 import { bookedMail, cancelledMail, moneyBack, movedMail, payUrl, safeMail, venueUrl, when } from '@/lib/notify';
 import { tellWaiting } from '@/lib/waiting';
-import { connectStripe } from '@/lib/connect';
+import { connectStripe, disconnectStripe } from '@/lib/connect';
 import * as clients from '@/lib/clients';
 import { eventWhen } from '@/lib/event-text';
 import * as events from '@/lib/events';
@@ -229,6 +229,9 @@ export async function run(slug: string, op: string, _prev: State, f: FormData): 
       case 'retrySale':
         await staff.requireOwner(venue, user.id);
         await links.sendSales(venue, id, new Date(), text(f, 'paymentId'));
+        break;
+      case 'disconnectStripe':
+        await disconnectStripe(venue, user.id);
         break;
       case 'stripe':
         next = await connectStripe(venue, user.id, user.email);

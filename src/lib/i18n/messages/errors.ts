@@ -145,4 +145,6 @@ export const errors: Messages = {
   'A payment link needs an email': ['Para enviar el enlace de pago hace falta un correo', 'Per enviar l’enllaç de pagament cal un correu', 'Para enviar a ligazón de pagamento fai falta un correo'],
   'The assistant is turned off at this venue': ['El asistente está apagado en este local', 'L’assistent està apagat en aquest local', 'O asistente está apagado neste local'],
   'That purchase can no longer be withdrawn from': ['Ya no se puede desistir de esa compra', 'Ja no es pot desistir d’aquesta compra', 'Xa non se pode desistir desa compra'],
+  'Subscriptions still charging this account: {count}. End them first': ['Suscripciones que aún cobran en esta cuenta: {count}. Dalas de baja antes', 'Subscripcions que encara cobren en aquest compte: {count}. Dona-les de baixa abans', 'Subscricións que aínda cobran nesta conta: {count}. Dáas de baixa antes'],
+  'This venue no longer charges that way: subscribe again when yours ends': ['Este local ya no cobra así: vuelve a suscribirte cuando termine la tuya', 'Aquest local ja no cobra així: torna a subscriure’t quan acabi la teva', 'Este local xa non cobra así: volve subscribirte cando remate a túa'],
 };

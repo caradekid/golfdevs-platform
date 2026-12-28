@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.14.0
+
+- Subscribers can change the card their subscription is charged to.
+- The owner can disconnect the venue’s Stripe account, once no subscription is still charging it.
+
 ## 0.13.0
 
 - “Withdraw from contract here”, at the foot of the venue page and in the receipt: a subscription, pack or gift card bought online can be withdrawn from within 14 days, and what has not been used is refunded (required from 25 January 2027).

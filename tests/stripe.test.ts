@@ -7,6 +7,8 @@ import { pool } from '@/db/client';
 import { auditLog, booking, credit, creditEntry, membership, membershipPlan, moneyEntry, openingHours, payment, priceRule, resource, user, venue, venueMember } from '@/db/schema';
 import { book, cancel, type Venue } from '@/lib/bookings';
 import { alert } from '@/lib/alerts';
+import { finishCardChange, startCardChange } from '@/lib/card';
+import { disconnectStripe } from '@/lib/connect';
 import { completeCheckout, payOnSite, returnFromStripe, startCheckout, syncRefunds } from '@/lib/checkout';
 import { buyMembership, myMembership, setLeaving } from '@/lib/membership';
 import { subscriptionEvent } from '@/lib/renewals';
@@ -33,14 +35,16 @@ function fakeStripe(url: string | URL, init: RequestInit) {
   let answer: unknown = {};
   if (path === 'customers') answer = { id: 'cus_test_ana' };
   else if (path.startsWith('invoice_payments')) answer = { data: [{ payment: { payment_intent: `pi_${/invoice=([^&]+)/.exec(path)![1]}` } }] };
-  else if (path.startsWith('subscriptions/')) answer = { metadata: { venue: 'test-stripe' } };
+  else if (path.startsWith('subscriptions/')) answer = { metadata: { venue: 'test-stripe' }, customer: 'cus_test_ana' };
   else if (path === 'checkout/sessions') {
     const id = `cs_test_${++made}`;
     const metadata = Object.fromEntries([...body].filter(([k]) => k.startsWith('metadata[')).map(([k, x]) => [k.slice(9, -1), x]));
     sessions.set(id, { id, mode: body.get('mode'), url: `https://checkout.stripe.com/${id}`, status: 'open', payment_status: 'unpaid', payment_intent: null, metadata,
       amount_total: Number(body.get('line_items[0][price_data][unit_amount]')) });
+    // Stripe needs no amount to take a card for later
+    if (body.get('mode') === 'setup') delete sessions.get(id)!.amount_total;
     answer = sessions.get(id);
-  } else if (/^checkout\/sessions\/[^/]+$/.test(path)) answer = sessions.get(path.split('/')[2]);
+  } else if (/^checkout\/sessions\/[^/]+$/.test(path.split('?')[0])) answer = sessions.get(path.split('?')[0].split('/')[2]);
   return Promise.resolve(answer ? Response.json(answer) : Response.json({ error: { code: 'resource_missing' } }, { status: 404 }));
 }
 const pays = (id: string) => Object.assign(sessions.get(id)!, { status: 'complete', payment_status: 'paid', payment_intent: `pi_${id}` });
@@ -235,6 +239,45 @@ describe('a venue with its own Stripe account', () => {
     const { paymentId } = await hold(960);
     expect(await returnFromStripe(v, paymentId!, 'cs_test_made_up')).toBeUndefined();
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+describe('changing the card and disconnecting the account', () => {
+  it('the subscriber changes the card; only they, and only once typed', async () => {
+    await a().delete(membership).where(eq(membership.venueId, v.id));
+    const [plan] = await a().insert(membershipPlan).values({ venueId: v.id, name: 'Card', priceCents: 1000 }).returning();
+    const { id } = await buyMembership(v, 'st-ana', plan.id);
+    await a().update(membership).set({ status: 'active', startedAt: new Date(), stripeSubscription: 'sub_card' }).where(eq(membership.id, id));
+
+    await startCardChange(v, 'st-ana');
+    expect([calls.at(-1)!.body.get('mode'), calls.at(-1)!.body.get('customer')]).toEqual(['setup', 'cus_test_ana']);
+    const session = `cs_test_${made}`;
+    expect(await finishCardChange(v, session, { userId: 'st-ana' })).toBe(false);
+    Object.assign(sessions.get(session)!, { status: 'complete', setup_intent: { payment_method: 'pm_new' } });
+    expect(await finishCardChange(v, session, { userId: 'someone-else' })).toBe(false);
+    expect(await finishCardChange(v, session, { userId: 'st-ana' })).toBe(true);
+    expect(calls.at(-1)!.body.get('default_payment_method')).toBe('pm_new');
+  });
+
+  it('cannot disconnect while a subscription charges it; afterwards a late payment there is refunded', async () => {
+    await a().insert(venueMember).values({ venueId: v.id, userId: 'st-ana', role: 'owner' })
+      .onConflictDoUpdate({ target: [venueMember.venueId, venueMember.userId], set: { role: 'owner' } });
+    await a().update(venue).set({ stripeAccount: 'acct_club', stripeReady: true }).where(eq(venue.id, v.id));
+    await a().update(membership).set({ stripeAccount: 'acct_club' }).where(eq(membership.stripeSubscription, 'sub_card'));
+    await expect(disconnectStripe(v, 'st-ana')).rejects.toThrow('still charging');
+    await a().update(membership).set({ endsAt: new Date() }).where(eq(membership.stripeSubscription, 'sub_card'));
+
+    const { paymentId } = await hold(1140);
+    await startCheckout({ ...v, stripeAccount: 'acct_club', stripeReady: true }, paymentId!, {}, undefined);
+    const session = `cs_test_${made}`;
+    await disconnectStripe(v, 'st-ana');
+    expect(calls.at(-1)).toMatchObject({ path: `checkout/sessions/${session}/expire`, account: 'acct_club' });
+    const [now_] = await a().select().from(venue).where(eq(venue.id, v.id));
+    expect([now_.stripeAccount, now_.stripeReady]).toEqual([null, false]);
+
+    pays(session);
+    expect((await completeCheckout(session, new Date(), 'acct_club')).result).toBe('refunded');
+    expect((await state(paymentId!)).status).toBe('pending');
   });
 });
 
