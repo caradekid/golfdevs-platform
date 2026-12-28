@@ -201,4 +201,7 @@ export const player: Messages = {
   'You have no purchases you can withdraw from.': ['No tienes compras de las que puedas desistir.', 'No tens compres de les quals puguis desistir.', 'Non tes compras das que poidas desistir.'],
   '{amount}, until {date}': ['{amount}, hasta el {date}', '{amount}, fins al {date}', '{amount}, ata o {date}'],
   'You’ll get back {amount}. We’ll send the confirmation to {email}.': ['Te devolveremos {amount}. Enviaremos la confirmación a {email}.', 'Et tornarem {amount}. Enviarem la confirmació a {email}.', 'Devolverémosche {amount}. Enviaremos a confirmación a {email}.'],
+  'Payment card': ['Tarjeta de pago', 'Targeta de pagament', 'Tarxeta de pago'],
+  'Change card': ['Cambiar tarjeta', 'Canviar la targeta', 'Cambiar a tarxeta'],
+  'Done. Your next fees will be charged to the new card.': ['Hecho. Las próximas cuotas se cobrarán en la tarjeta nueva.', 'Fet. Les pròximes quotes es cobraran a la targeta nova.', 'Feito. As próximas cotas cobraranse na tarxeta nova.'],
 };

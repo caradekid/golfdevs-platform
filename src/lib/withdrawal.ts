@@ -8,7 +8,7 @@ import { withVenue, type Tx } from '@/db/tenant';
 import { BookingError, type Venue } from './bookings';
 import { stripeKey } from './env';
 import { periodFor, usedMinutes } from './membership';
-import { stripe } from './stripe';
+import { stripe, StripeError } from './stripe';
 import { addDays, dayIn, euros, zonedToUtc } from './time';
 
 export const WITHDRAWAL_DAYS = 14;
@@ -83,6 +83,8 @@ export function withdraw(v: Venue, userId: string, paymentId: string, now = new 
       // Last, so that if Stripe fails nothing is saved here either
       if (m.stripeSubscription && stripeKey()) {
         await stripe(`subscriptions/${m.stripeSubscription}`, undefined, { method: 'DELETE', account: m.stripeAccount }).catch((error) => {
+          // Already ended in Stripe: nothing left to stop
+          if (error instanceof StripeError && error.code === 'resource_missing') return;
           console.error('stripe', error);
           throw new BookingError('Couldn’t reach the payment provider. Try again in a moment.');
         });

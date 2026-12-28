@@ -5,7 +5,7 @@ import { useActionState } from 'react';
 import { Button as Base } from '@/components/ui/button';
 import { run } from './actions';
 
-type Props = { slug: string; op: 'join' | 'leave' | 'stay'; id: string; label: string; primary?: boolean };
+type Props = { slug: string; op: 'join' | 'leave' | 'stay' | 'card'; id: string; label: string; primary?: boolean };
 
 export default function Button({ slug, op, id, label, primary = true }: Props) {
   const [state, action, pending] = useActionState(run.bind(null, slug, op, id), {});

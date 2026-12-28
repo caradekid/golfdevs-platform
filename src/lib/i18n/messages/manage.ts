@@ -418,4 +418,6 @@ export const manage: Messages = {
   'It is off. Only the owner can turn it on.': ['Está apagado. Solo el propietario puede encenderlo.', 'Està apagat. Només el propietari el pot encendre.', 'Está apagado. Só o propietario pode acendelo.'],
   'Turn off assistant': ['Apagar asistente', 'Apaga l’assistent', 'Apagar o asistente'],
   'Turn on assistant': ['Encender asistente', 'Encén l’assistent', 'Acender o asistente'],
+  'Disconnect Stripe': ['Desconectar Stripe', 'Desconnectar Stripe', 'Desconectar Stripe'],
+  'This account stops receiving payments. Connecting again creates a new one.': ['Esta cuenta deja de recibir pagos. Si vuelves a conectar, se crea una nueva.', 'Aquest compte deixa de rebre pagaments. Si tornes a connectar, se’n crea un de nou.', 'Esta conta deixa de recibir pagos. Se volves conectar, créase unha nova.'],
 };

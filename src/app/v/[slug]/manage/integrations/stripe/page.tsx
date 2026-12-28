@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import More from '@/components/more';
 import { stripeStatus } from '@/lib/connect';
 import { stripeKey } from '@/lib/env';
 import { getT } from '@/lib/i18n/server';
@@ -31,6 +32,12 @@ export default async function Stripe({ params }: { params: Promise<{ slug: strin
           </ActionForm>
         )}
       </article>
+      {state !== 'none' && (
+        <More label={t('Disconnect Stripe')}>
+          <p className="m-0">{t('This account stops receiving payments. Connecting again creates a new one.')}</p>
+          <ActionForm slug={slug} op="disconnectStripe" submit={t('Disconnect Stripe')} danger />
+        </More>
+      )}
     </div>
   );
 }

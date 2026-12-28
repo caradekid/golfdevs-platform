@@ -14,7 +14,7 @@ export const ACTIONS = [
   'Logo removed', 'Membership cancellation requested', 'Membership ended', 'New subscriber', 'Opening hours changed',
   'Pack changed', 'Pack created', 'Pack sold', 'Pack sold at the venue', 'Payment received', 'Photo changed',
   'Photo removed', 'Plan changed', 'Plan created', 'Price added', 'Price deleted', 'Purchase withdrawn', 'Rules changed', 'Sign-up',
-  'Sign-up paid', 'Sign-up removed', 'Simulator added', 'Simulator changed', 'Stripe account created', 'Stripe connected',
+  'Sign-up paid', 'Sign-up removed', 'Simulator added', 'Simulator changed', 'Stripe account created', 'Stripe connected', 'Stripe disconnected',
   'Team changed', 'Venue created', 'Withdrawn from event',
 ] as const;
 export type Action = (typeof ACTIONS)[number];

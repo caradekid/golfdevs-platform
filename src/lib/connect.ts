@@ -2,12 +2,12 @@
  * Each venue gets paid into its own Stripe account (Stripe Connect). Stripe asks the venue for its details and bank
  * account on its own pages; we only keep the account's id and whether it can take cards yet.
  */
-import { eq } from 'drizzle-orm';
-import { venue } from '@/db/schema';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { membership, payment, venue } from '@/db/schema';
 import { BookingError, type Venue } from './bookings';
 import { stripeKey } from './env';
 import { as, log, owner } from './staff';
-import { stripeV2 } from './stripe';
+import { stripe, stripeV2 } from './stripe';
 
 const unreachable = (error: unknown): never => {
   console.error('stripe connect', error);
@@ -54,4 +54,28 @@ export async function stripeStatus(v: Venue, actorId: string): Promise<'none' | 
     await log(tx, v, actorId, 'Stripe connected', v.stripeAccount!);
   });
   return 'ready';
+}
+
+/**
+ * The venue stops being paid into this account. The account itself stays in Stripe, and what was charged there can
+ * still be refunded from the site. Subscriptions that would keep charging it have to be ended first.
+ */
+export async function disconnectStripe(v: Venue, actorId: string) {
+  const open = await as(v, actorId, owner, async (tx) => {
+    const [current] = await tx.select({ id: venue.stripeAccount }).from(venue).where(eq(venue.id, v.id)).for('update');
+    const account = current.id;
+    if (!account) return undefined;
+    const charging = await tx.select({ id: membership.id }).from(membership).where(and(
+      eq(membership.status, 'active'), isNull(membership.endsAt), isNotNull(membership.stripeSubscription), eq(membership.stripeAccount, account)));
+    if (charging.length) throw new BookingError('Subscriptions still charging this account: {count}. End them first', { count: charging.length });
+    const sessions = await tx.select({ id: payment.stripeSession }).from(payment)
+      .where(and(eq(payment.status, 'pending'), eq(payment.stripeAccount, account), isNotNull(payment.stripeSession)));
+    await tx.update(venue).set({ stripeAccount: null, stripeReady: false }).where(eq(venue.id, v.id));
+    await log(tx, v, actorId, 'Stripe disconnected', account);
+    return { account, sessions };
+  });
+  // Payment pages left open are closed. One paid anyway is refunded when Stripe tells us
+  for (const s of open?.sessions ?? []) {
+    await stripe(`checkout/sessions/${s.id}/expire`, {}, { account: open!.account }).catch((error) => console.error('stripe', error));
+  }
 }

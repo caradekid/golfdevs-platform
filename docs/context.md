@@ -19,6 +19,7 @@ Starting point for picking it up (person or assistant): what has been decided an
 - Real money only on a published site with `PAGOS_REALES=si`, into each venue's own Stripe account; an unconnected venue
   takes payment at the venue. The platform takes no commission.
 - No hardware (locks, simulator lock screens): venues have staff.
+- A subscriber can change the card charged every month. The owner can disconnect Stripe once nothing is still charging it.
 - Saved card only to pay faster, no deposit. Cards live in Stripe, in the account that charges.
 - Integrations send each collected sale once, with no personal data; one file per tool
   ([README](../src/integrations/README.md)). MCP stays apart.
