@@ -13,7 +13,7 @@ export const ACTIONS = [
   'Gift card sold', 'Group or series booking', 'Integration connected', 'Integration disconnected', 'Logo changed',
   'Logo removed', 'Membership cancellation requested', 'Membership ended', 'New subscriber', 'Opening hours changed',
   'Pack changed', 'Pack created', 'Pack sold', 'Pack sold at the venue', 'Payment received', 'Photo changed',
-  'Photo removed', 'Plan changed', 'Plan created', 'Price added', 'Price deleted', 'Rules changed', 'Sign-up',
+  'Photo removed', 'Plan changed', 'Plan created', 'Price added', 'Price deleted', 'Purchase withdrawn', 'Rules changed', 'Sign-up',
   'Sign-up paid', 'Sign-up removed', 'Simulator added', 'Simulator changed', 'Stripe account created', 'Stripe connected',
   'Team changed', 'Venue created', 'Withdrawn from event',
 ] as const;
@@ -96,6 +96,7 @@ export function historyEntry(stored: string, detail: string, t: T) {
         return detail.replace(re('^(.*): (<€>) (?:of credit|de saldo)$'), (_, name: string, x) =>
           `${action === 'Gift card sold' ? t('Gift card') : name}: ${t('{amount} of credit', { amount: money(x) })}`);
       case 'Extra sold':
+      case 'Purchase withdrawn':
         return detail.replace(re(': (<€>)$'), (_, x) => `: ${money(x)}`);
       case 'Collected at the venue':
       case 'Fee collected at the venue':

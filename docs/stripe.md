@@ -68,5 +68,4 @@ on your own computer or on a preview deployment.
 
 - A player cannot replace the saved card from the site.
 - A venue's account cannot be disconnected from the site.
-- A withdrawal button for online subscriptions, packs and gift cards, required from 25 January 2027 (RDL 44/2026).
 - The privacy notice and terms are drafts for a professional to review.

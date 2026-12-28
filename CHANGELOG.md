@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.13.0
+
+- “Withdraw from contract here”, at the foot of the venue page and in the receipt: a subscription, pack or gift card bought online can be withdrawn from within 14 days, and what has not been used is refunded (required from 25 January 2027).
+
 ## 0.12.0
 
 - A published site can take real money (`PAGOS_REALES=si` and a live Stripe key). Each venue is paid into its own Stripe account; until it connects one, players pay at the venue. Test sites work as before. See [docs/stripe.md](docs/stripe.md#taking-real-money).

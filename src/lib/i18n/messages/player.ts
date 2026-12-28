@@ -192,4 +192,13 @@ export const player: Messages = {
   'Subscribe at the venue.': ['Suscríbete en el local.', 'Subscriu-te al local.', 'Subscríbete no local.'],
   'Buy packs at the venue.': ['Los bonos se compran en el local.', 'Els bons es compren al local.', 'Os bonos cómpranse no local.'],
   'It is used when you pay at the venue.': ['Se descuenta al pagar en el local.', 'Es descompta en pagar al local.', 'Descóntase ao pagar no local.'],
+  'Withdraw from contract': ['Desistir del contrato', 'Desistir del contracte', 'Desistir do contrato'],
+  'Withdraw from contract here': ['Desistir del contrato aquí', 'Desistir del contracte aquí', 'Desistir do contrato aquí'],
+  'Confirm withdrawal': ['Confirmar desistimiento', 'Confirmar el desistiment', 'Confirmar a desistencia'],
+  'Done. We’ve emailed you the confirmation.': ['Hecho. Te hemos enviado la confirmación por correo.', 'Fet. T’hem enviat la confirmació per correu.', 'Feito. Enviámosche a confirmación por correo.'],
+  'You have 14 days to withdraw from a subscription, pack or gift card bought online. You get back what you have not used.': ['Tienes 14 días para desistir de una suscripción, un bono o una tarjeta regalo comprados online. Te devolvemos lo que no hayas usado.', 'Tens 14 dies per desistir d’una subscripció, un bo o una targeta regal comprats en línia. Et tornem el que no hagis fet servir.', 'Tes 14 días para desistir dunha subscrición, un bono ou un cartón agasallo mercados en liña. Devolvémosche o que non usases.'],
+  'Sign in to see your purchases': ['Entra para ver tus compras', 'Entra per veure les teves compres', 'Entra para ver as túas compras'],
+  'You have no purchases you can withdraw from.': ['No tienes compras de las que puedas desistir.', 'No tens compres de les quals puguis desistir.', 'Non tes compras das que poidas desistir.'],
+  '{amount}, until {date}': ['{amount}, hasta el {date}', '{amount}, fins al {date}', '{amount}, ata o {date}'],
+  'You’ll get back {amount}. We’ll send the confirmation to {email}.': ['Te devolveremos {amount}. Enviaremos la confirmación a {email}.', 'Et tornarem {amount}. Enviarem la confirmació a {email}.', 'Devolverémosche {amount}. Enviaremos a confirmación a {email}.'],
 };

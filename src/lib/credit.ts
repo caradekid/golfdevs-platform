@@ -215,6 +215,7 @@ export function redeem(v: Venue, userId: string, raw: string, now = new Date()) 
 export function giftsBought(v: Venue, userId: string) {
   return withVenue(v.id, (tx) =>
     tx.select({ id: credit.id, code: credit.code, valueCents: credit.valueCents, ownerId: credit.ownerId, expiresAt: credit.expiresAt, balance })
-      .from(credit).where(and(eq(credit.buyerId, userId), eq(credit.kind, 'gift'), sql`${credit.activatedAt} is not null`))
+      .from(credit).innerJoin(payment, eq(payment.creditId, credit.id))
+      .where(and(eq(credit.buyerId, userId), eq(credit.kind, 'gift'), eq(payment.status, 'paid'), sql`${credit.activatedAt} is not null`))
       .orderBy(asc(credit.createdAt)));
 }

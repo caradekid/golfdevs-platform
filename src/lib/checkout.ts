@@ -187,7 +187,11 @@ export async function returnFromStripe(v: Venue, paymentId: string, sessionId: s
 export async function confirmationMails(v: Venue, done: Awaited<ReturnType<typeof settle>>) {
   if (done.result !== 'paid') return;
   const write = (subject: string, title: string, rows: (t: T) => { label: string; value: string }[], label: string, path: string) =>
-    safeMail(done.email, (t) => ({ subject: t(subject, { venue: v.name }), venue: v.name, title: t(title), rows: rows(t), button: { label: t(label), url: venueUrl(v, path) } }));
+    safeMail(done.email, (t) => ({
+      subject: t(subject, { venue: v.name }), venue: v.name, title: t(title), rows: rows(t), button: { label: t(label), url: venueUrl(v, path) },
+      // Bought online, so the receipt says where to withdraw
+      ...(done.credit || done.plan ? { links: [{ label: t('Withdraw from contract here'), url: venueUrl(v, '/withdraw') }] } : {}),
+    }));
   const player = (t: T) => ({ label: t('Player'), value: done.email });
   const paid = (t: T) => ({ label: t('Paid'), value: euros(done.payment.amountCents, t.locale) });
   if (done.booking) {
