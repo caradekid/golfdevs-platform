@@ -1,8 +1,7 @@
-# Stripe payments in test mode
+# Stripe payments
 
-No real money is charged. The site only accepts test keys (`sk_test_…`); with a live one it does not use it and, when published, it does not start.
-
-Without a key, everything works as before: payment is simulated on the site itself.
+Without a key, payment is simulated on the site itself. With a test key, Stripe's pages are shown and no money moves.
+Real money needs a published site set up as in [Taking real money](#taking-real-money).
 
 ## Trying it on your computer
 
@@ -31,7 +30,7 @@ In addition to `PAGOS_SIMULADOS=si`:
 
 1. In the platform's Stripe dashboard, open **Connect** and turn it on (it asks you to accept Stripe's terms).
 2. In the venue's **Integrations → Stripe**, the owner presses **Connect Stripe** and fills in Stripe's pages. In test mode Stripe offers made-up data.
-3. From then on that venue's payments, refunds and subscriptions happen inside its account. A venue that has not connected still charges into the platform's test account; that must not be possible with real money.
+3. From then on that venue's payments, refunds and subscriptions happen inside its account. In test mode a venue that has not connected still charges into the platform's test account; with real money it takes payment at the venue.
 4. On a published site, add a second webhook destination for events from **Connected accounts**, with the same address and events, and put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET`.
 
 ## How it works
@@ -47,8 +46,27 @@ In addition to `PAGOS_SIMULADOS=si`:
 - If a monthly charge fails, the player gets an email with a link to pay it and the team is told. When Stripe gives up and ends the subscription, the benefits stop. How often it retries is set in Stripe (**Billing → Revenue recovery**): choose to cancel the subscription when retries run out.
 - Cancelling on the site stops the charges at the end of the paid month.
 
-## What is missing to take real money
+## Taking real money
 
-- **Changing card:** a player cannot yet replace the saved card from the site.
-- **Disconnecting a venue's account** from the site.
-- Stripe receives the player's email address: before real payments it must be named in the privacy policy.
+Only on a published site of its own, **with an empty database** (test accounts and cards stored there do not work with
+live keys). Each venue is paid into its own Stripe account; a venue that has not connected one takes payment at the
+venue, and nothing is ever charged into the platform's account. The platform takes no commission.
+
+1. In the platform's Stripe account, activate it and turn on **Connect** for live mode.
+2. Add the two webhook destinations described above, in live mode.
+3. In the hosting panel, for the production environment only, set `PAGOS_REALES=si`, `STRIPE_SECRET_KEY` (`sk_live_…`),
+   `STRIPE_WEBHOOK_SECRET` and `STRIPE_CONNECT_WEBHOOK_SECRET`. Do **not** set `PAGOS_SIMULADOS`. Never paste keys into
+   a chat or a file in the repository.
+4. Each venue's owner presses **Integrations → Stripe → Connect Stripe**, finishes Stripe's pages and then sets
+   **Settings → How players pay** to **Online**.
+5. Make one small real booking, check it in the venue's Stripe account, cancel it and check the refund.
+
+The site does not start if the live key, `PAGOS_REALES` and the webhook secrets do not match. A live key is never used
+on your own computer or on a preview deployment.
+
+## Still missing
+
+- A player cannot replace the saved card from the site.
+- A venue's account cannot be disconnected from the site.
+- A withdrawal button for online subscriptions, packs and gift cards, required from 25 January 2027 (RDL 44/2026).
+- The privacy notice and terms are drafts for a professional to review.

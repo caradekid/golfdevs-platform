@@ -5,6 +5,7 @@ import { BookingError, canCancel, cancelIn, HOLD_MINUTES, release, type Venue } 
 import { covering } from './membership';
 import { as, log, owner, team, whole } from './staff';
 import { addDays, euros, zonedToUtc, contact } from './time';
+import { paysAtVenue } from './env';
 
 export type Event = typeof event.$inferSelect;
 
@@ -192,7 +193,7 @@ export function signUp(v: Venue, userId: string, eventId: string, partner = '', 
     if (rows.length >= found.capacity) throw new BookingError('There are no places left');
 
     const paid = found.priceCents > 0;
-    const atVenue = paid && v.payAtVenue;
+    const atVenue = paid && paysAtVenue(v);
     const held = paid && !atVenue;
     await tx.insert(venueMember).values({ venueId: v.id, userId, role: 'player' }).onConflictDoNothing();
     const [{ id }] = await tx.insert(eventSignup).values({

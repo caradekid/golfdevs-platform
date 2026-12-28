@@ -5,6 +5,7 @@ import { giveBack, spentOn, takeFor } from './credit';
 import { memberBenefit } from './membership';
 import { bookingCents, findRule, type PriceRule } from './pricing';
 import { addDays, dayIn, euros, weekdayOf, zonedToUtc } from './time';
+import { paysAtVenue } from './env';
 
 /** Minutes a slot is held while the player pays. */
 export const HOLD_MINUTES = 10;
@@ -236,7 +237,7 @@ export { insert, cancelIn };
 export function book(v: Venue, userId: string, req: Request, moving?: string, now = new Date()) {
   return locked(v, userId, async (tx) => {
     await release(tx, now);
-    if (!moving) return { ...(await insert(tx, v, userId, userId, req, now, { staff: false, pay: v.payAtVenue ? 'later' : 'online' })), refunded: 0, credited: 0 };
+    if (!moving) return { ...(await insert(tx, v, userId, userId, req, now, { staff: false, pay: paysAtVenue(v) ? 'later' : 'online' })), refunded: 0, credited: 0 };
 
     const old = await cancelIn(tx, v, userId, moving, now, { staff: false, refund: false });
     if (old.booking.status === 'pending') throw new BookingError('Pay for the booking first, or cancel it');

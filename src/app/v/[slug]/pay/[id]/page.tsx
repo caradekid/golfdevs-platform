@@ -2,7 +2,7 @@ import Shell from '@/components/shell';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { returnFromStripe, syncRefunds } from '@/lib/checkout';
-import { stripeKey } from '@/lib/env';
+import { liveMode, onlinePayments, stripeKey } from '@/lib/env';
 import { notFound } from 'next/navigation';
 import More from '@/components/more';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { when } from '@/lib/notify';
 import { eventWhen } from '@/lib/event-text';
 import { INTL } from '@/lib/i18n';
 import { getT } from '@/lib/i18n/server';
-import { paymentDetail, simulatedPayments } from '@/lib/payments';
+import { paymentDetail } from '@/lib/payments';
 import { allowCode, TOO_MANY_CODES } from '@/lib/throttle';
 import { euros } from '@/lib/time';
 import { currentUser, venueBySlug } from '@/lib/venue';
@@ -144,13 +144,13 @@ export default async function Pay({ params, searchParams }: Props) {
               {signup ? t('We’re holding your place until {time}', { time: hold(signup.holdExpiresAt)! }) : t('We’re holding your slot until {time}', { time: hold(booking?.holdExpiresAt)! })}
             </p>
           )}
-          {simulatedPayments() ? (
+          {onlinePayments(venue) ? (
             <PayButtons
               key={`${due}-${quote?.discount?.code}-${useCredit}-${addons.join()}`} slug={slug} id={id}
               label={due === 0 ? t('Confirm at no cost') : t('Pay {amount}', { amount: euros(due, t.locale) })}
-              stripe={!!stripeKey()} code={quote?.discount?.code} useCredit={useCredit} addons={quote?.items.map((a) => a.id)} expected={quote?.due}
+              stripe={!!stripeKey()} test={!liveMode()} code={quote?.discount?.code} useCredit={useCredit} addons={quote?.items.map((a) => a.id)} expected={quote?.due}
             />
-          ) : <p className="text-sm">{t('Payment isn’t available yet.')}</p>}
+          ) : <p className="text-sm">{t('Payments here are made at the venue')}</p>}
         </div>
       )}
       <p className="mt-6 text-center text-sm">

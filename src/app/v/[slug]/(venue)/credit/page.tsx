@@ -7,6 +7,7 @@ import { getT } from '@/lib/i18n/server';
 import { euros } from '@/lib/time';
 import { currentUser, publicResources, venueBySlug } from '@/lib/venue';
 import Form from './form';
+import { paysAtVenue } from '@/lib/env';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ redeemed?: string }> };
 
@@ -37,7 +38,7 @@ export default async function Credit({ params, searchParams }: Props) {
           <div className="py-4 leading-snug">
             <span className="block text-2xl font-semibold">{euros(balance, t.locale)}</span>
             <span className="text-sm text-muted-foreground">{t('Your credit')}</span>
-            {venue.payAtVenue && <span className="block text-sm">{t('It is used when you pay at the venue.')}</span>}
+            {paysAtVenue(venue) && <span className="block text-sm">{t('It is used when you pay at the venue.')}</span>}
           </div>
           <More label={t('Where it’s from and when it expires')}>
             {mine.map((c) => (
@@ -47,7 +48,7 @@ export default async function Credit({ params, searchParams }: Props) {
         </article>
       )}
 
-      {venue.payAtVenue && packs.length > 0 && <p className="mt-0 text-sm">{t('Buy packs at the venue.')}</p>}
+      {paysAtVenue(venue) && packs.length > 0 && <p className="mt-0 text-sm">{t('Buy packs at the venue.')}</p>}
       <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {packs.map((p) => (
         <Card
@@ -61,14 +62,14 @@ export default async function Credit({ params, searchParams }: Props) {
             <p className="m-0">{t('valid for {days} days', { days: p.validDays })}</p>
           </>}
         >
-          {user && !venue.payAtVenue && <Form slug={slug} op="pack" submit={t('Buy pack')} primary={packs.length === 1}><input type="hidden" name="id" value={p.id} /></Form>}
+          {user && !paysAtVenue(venue) && <Form slug={slug} op="pack" submit={t('Buy pack')} primary={packs.length === 1}><input type="hidden" name="id" value={p.id} /></Form>}
         </Card>
       ))}
 
       </div>
       {user && (
         <div className="mt-6 border-b">
-          {!venue.payAtVenue && (
+          {!paysAtVenue(venue) && (
             <More label={t('Gift credit')}>
               <Form slug={slug} op="gift" submit={t('Buy gift card')}>
                 <label>{t('Amount (€)')} <input type="number" name="euros" min={GIFT_MIN / 100} max={GIFT_MAX / 100} defaultValue={50} required className="h-11 w-24" /></label>

@@ -14,7 +14,7 @@ export default async function Privacy() {
   const [before, link, after] = t('You can **download your data or delete your account**. To correct it, object or restrict its use, write to {email}. You can also complain to the Spanish Data Protection Agency (AEPD).', { email }).split('**');
   return (
     <Shell back={{ href: '/', label: t('Venues') }} title={t('Privacy')}>
-      <p className="m-0 mb-4 rounded-xl bg-muted px-4 py-3 text-sm">{t('Draft for the test version: it still needs a professional review.')}</p>
+      <p className="m-0 mb-4 rounded-xl bg-muted px-4 py-3 text-sm">{t('Draft: it still needs a professional review.')}</p>
       <p className="m-0 mb-4">{t('We use your email and bookings only so you can book, pay and manage your account. No advertising, no tracking.')}</p>
       <div className="border-b">
         <More label={t('Who is responsible')}>
@@ -36,6 +36,7 @@ export default async function Privacy() {
           <p className="m-0">{t('Your account, until you delete it. Accounting records, for as long as the law requires 6 years, without your name if you have deleted your account.')}</p>
         </More>
         <More label={t('Who it is shared with')}>
+          <p className="m-0">{t('When you pay online, you pay the venue through its own Stripe account. You type your card on Stripe’s page and this site never sees it.')}</p>
           <p className="m-0">{t('The venue team, and the providers that run the service: Vercel (hosting), Neon (database), Resend (email), Stripe (payments) and GitHub (encrypted backup copies). A venue may send its sales to its accounting tool, such as Holded, without your name or email. It is never sold.')}</p>
           <p className="m-0">{t('Some of them are in the United States, so data travels there with the safeguards European law requires (the EU-US Data Privacy Framework or standard contractual clauses).')}</p>
         </More>

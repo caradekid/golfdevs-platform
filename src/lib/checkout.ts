@@ -10,7 +10,7 @@ import { alert } from './alerts';
 import { BookingError, type Venue } from './bookings';
 import type { Choice } from './credit';
 import { customerFor } from './customers';
-import { stripeKey } from './env';
+import { liveMode, simulatedPayments, stripeKey } from './env';
 import { bookingActions, bookingRows, notifyTeam, safeMail, venueUrl } from './notify';
 import type { Locale, T } from './i18n';
 import { paymentDetail, settle } from './payments';
@@ -38,6 +38,10 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
   if (amount === 0) return null;
   if (amount < MIN_CENTS) throw new BookingError('The minimum card payment is {amount}', { amount: euros(MIN_CENTS) });
 
+  // Real money never lands in the platform's own account
+  const account = v.stripeReady ? v.stripeAccount : null;
+  if (liveMode() && !account) throw new BookingError('Payments here are made at the venue');
+
   // Only one page can stay open, so the same thing is not paid twice
   if (found.payment.stripeSession) {
     await stripe(`checkout/sessions/${found.payment.stripeSession}/expire`, {}, { account: found.payment.stripeAccount }).catch((error) => {
@@ -58,7 +62,6 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
 
   // A subscription: the first month is paid here and Stripe charges the card each month after
   const monthly = !!found.payment.membershipId;
-  const account = v.stripeReady ? v.stripeAccount : null;
   const back = `${process.env.BETTER_AUTH_URL}/v/${v.slug}/pay/${paymentId}`;
   // Anyone with the link can pay, so saved cards are only offered to their owner, signed in
   const [owner] = await db.select({ id: users.id }).from(users).where(eq(users.email, found.email));
@@ -92,12 +95,13 @@ export async function startCheckout(v: Venue, paymentId: string, choice: Choice,
 
 /**
  * The player presses Pay. Returns Stripe's page to go to, or null once it has been settled here.
- * With Stripe connected, only what costs nothing is settled without it, whatever the browser says it expects.
+ * With Stripe connected, or without simulated payments, only what costs nothing is settled without it,
+ * whatever the browser says it expects.
  */
 export async function payOnSite(v: Venue, paymentId: string, choice: Choice, expected: number | undefined, now = new Date(), language: Locale = 'en') {
   const checkout = stripeKey() ? await startCheckout(v, paymentId, choice, expected, now, language) : null;
   if (checkout) return checkout;
-  await confirmationMails(v, await settle(v, paymentId, now, choice, stripeKey() ? 0 : expected));
+  await confirmationMails(v, await settle(v, paymentId, now, choice, stripeKey() || !simulatedPayments() ? 0 : expected));
   return null;
 }
 

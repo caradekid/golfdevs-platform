@@ -9,7 +9,8 @@ own calendar, prices and team.
 - **Four languages:** English, Spanish, Catalan and Galician.
 - **Assistants:** a venue's team can connect one through MCP ([docs/mcp.md](docs/mcp.md)).
 
-Status: early (0.x). Payments are simulated or Stripe test mode: do not use it to take real money yet.
+Status: early (0.x). Payments are simulated or Stripe test mode unless a published site is set up for real money
+([docs/stripe.md](docs/stripe.md#taking-real-money)), which has not yet been tried with a real charge.
 
 ## Install with an assistant
 

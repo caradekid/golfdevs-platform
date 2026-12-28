@@ -2,6 +2,10 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.12.0
+
+- A published site can take real money (`PAGOS_REALES=si` and a live Stripe key). Each venue is paid into its own Stripe account; until it connects one, players pay at the venue. Test sites work as before. See [docs/stripe.md](docs/stripe.md#taking-real-money).
+
 ## 0.11.0
 
 - The AI assistant connection is off at every venue until its owner turns it on. While it is off, nothing from that venue reaches an assistant. Venues that had one connected have to turn it on again.

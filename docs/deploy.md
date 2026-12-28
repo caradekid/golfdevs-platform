@@ -92,7 +92,8 @@ things never touches its data.
 | Vercel project | the one there is | a new one, same repository, on the Pro plan |
 | Publishes | every change to `main` | the branch `real`, moved forward only after seeing the change on test |
 | Neon project | the one there is | a new one (Frankfurt, Postgres 16), paid plan for 7 days of restore |
-| `PAGOS_SIMULADOS` | `si` | not set: **no online payment until real payments are built** |
+| `PAGOS_SIMULADOS` | `si` | not set |
+| `PAGOS_REALES` | not set | `si`, only once [stripe.md](stripe.md#taking-real-money) is done |
 | Invented venues | yes | never: do not run `db:seed` |
 
 Keys are new ones, not copies of the test ones: `BETTER_AUTH_SECRET`, `CRON_SECRET`, the Resend key and the
@@ -117,8 +118,8 @@ GitHub then stores personal data (encrypted, in the United States): the privacy 
 ## Before real people come in
 
 - Privacy notice and terms reviewed ([privacy.md](privacy.md)).
-- Real payments: with `PAGOS_SIMULADOS` unset, today **it is not possible to pay online**. New venues there start
-  with payment at the venue.
+- Real payments: each venue pays at the venue until it connects its own Stripe account and the site is set up for real
+  money ([stripe.md](stripe.md#taking-real-money)). New venues there start with payment at the venue.
 - An external monitor on `/api/health`, set up: UptimeRobot free plan, every 30 minutes, alert by email to the owner.
   It covers the outages in which the error alert cannot get out. Keep the interval: each check wakes the database, and
   checking every 5 minutes would likely use up Neon's free compute hours. The alert carries no customer data; the detail

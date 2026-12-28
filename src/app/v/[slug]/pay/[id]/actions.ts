@@ -5,9 +5,8 @@ import { redirect } from 'next/navigation';
 import { BookingError } from '@/lib/bookings';
 import { alert } from '@/lib/alerts';
 import { payOnSite } from '@/lib/checkout';
-import { stripeKey } from '@/lib/env';
+import { onlinePayments, stripeKey } from '@/lib/env';
 import { getT } from '@/lib/i18n/server';
-import { simulatedPayments } from '@/lib/payments';
 import { allowCode, TOO_MANY_CODES } from '@/lib/throttle';
 import { currentUser, venueBySlug } from '@/lib/venue';
 
@@ -16,9 +15,9 @@ type Order = { code?: string; useCredit?: boolean; addons?: string[]; expected?:
 
 export async function pay(slug: string, paymentId: string, outcome: 'ok' | 'rejected', order: Order, _prev: State): Promise<State> {
   const t = await getT();
-  if (!simulatedPayments()) return { error: t('Payment isn’t available yet') };
-  if (outcome === 'rejected') return { error: t('Your card was declined. Nothing has been charged; try again.') };
   const venue = await venueBySlug(slug);
+  if (!onlinePayments(venue)) return { error: t('Payments here are made at the venue') };
+  if (outcome === 'rejected') return { error: t('Your card was declined. Nothing has been charged; try again.') };
   const user = await currentUser();
   if (order.code && !(await allowCode(await headers()))) return { error: t(TOO_MANY_CODES) };
   const choice = { code: order.code, useCredit: order.useCredit, userId: user?.id, addons: order.addons };
