@@ -2,6 +2,11 @@
 
 Versions follow `0.MINOR.PATCH` until the first real venue uses it: MINOR for something new, PATCH for a fix.
 
+## 0.14.1
+
+- Disconnecting Stripe waits while a charge for a cancelled subscription is still being retried.
+- Going back to an earlier card-change link no longer brings the old card back.
+
 ## 0.14.0
 
 - Subscribers can change the card their subscription is charged to.

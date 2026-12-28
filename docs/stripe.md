@@ -46,7 +46,7 @@ In addition to `PAGOS_SIMULADOS=si`:
 - If a monthly charge fails, the player gets an email with a link to pay it and the team is told. When Stripe gives up and ends the subscription, the benefits stop. How often it retries is set in Stripe (**Billing → Revenue recovery**): choose to cancel the subscription when retries run out.
 - Cancelling on the site stops the charges at the end of the paid month.
 - A subscriber changes the card from **Subscriptions → Payment card**, on a Stripe page. Later charges and retries use it.
-- The owner can disconnect the account in **Integrations → Stripe**, once no subscription is still charging it. The account
+- The owner can disconnect the account in **Integrations → Stripe**, once no subscription is still charging it, or has a charge Stripe is retrying. The account
   stays in Stripe and what was charged there can still be refunded. Connecting again creates a new account.
 
 ## Taking real money

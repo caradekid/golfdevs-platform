@@ -28,6 +28,8 @@ let sim: string;
 const calls: { path: string; method: string; body: URLSearchParams; key?: string; account?: string }[] = [];
 const sessions = new Map<string, Record<string, unknown>>();
 let made = 0;
+let cardAt: string | undefined;
+let openInvoices: unknown[] = [];
 function fakeStripe(url: string | URL, init: RequestInit) {
   const path = String(url).replace('https://api.stripe.com/v1/', '');
   const body = (init.body ?? new URLSearchParams()) as URLSearchParams;
@@ -35,11 +37,16 @@ function fakeStripe(url: string | URL, init: RequestInit) {
   let answer: unknown = {};
   if (path === 'customers') answer = { id: 'cus_test_ana' };
   else if (path.startsWith('invoice_payments')) answer = { data: [{ payment: { payment_intent: `pi_${/invoice=([^&]+)/.exec(path)![1]}` } }] };
-  else if (path.startsWith('subscriptions/')) answer = { metadata: { venue: 'test-stripe' }, customer: 'cus_test_ana' };
+  else if (path.startsWith('invoices?')) answer = { data: openInvoices };
+  else if (path.startsWith('subscriptions/')) {
+    const at = body.get('metadata[card_at]');
+    if (at) cardAt = at;
+    answer = { metadata: { venue: 'test-stripe', card_at: cardAt }, customer: 'cus_test_ana' };
+  }
   else if (path === 'checkout/sessions') {
     const id = `cs_test_${++made}`;
     const metadata = Object.fromEntries([...body].filter(([k]) => k.startsWith('metadata[')).map(([k, x]) => [k.slice(9, -1), x]));
-    sessions.set(id, { id, mode: body.get('mode'), url: `https://checkout.stripe.com/${id}`, status: 'open', payment_status: 'unpaid', payment_intent: null, metadata,
+    sessions.set(id, { id, created: made, mode: body.get('mode'), url: `https://checkout.stripe.com/${id}`, status: 'open', payment_status: 'unpaid', payment_intent: null, metadata,
       amount_total: Number(body.get('line_items[0][price_data][unit_amount]')) });
     // Stripe needs no amount to take a card for later
     if (body.get('mode') === 'setup') delete sessions.get(id)!.amount_total;
@@ -257,6 +264,15 @@ describe('changing the card and disconnecting the account', () => {
     expect(await finishCardChange(v, session, { userId: 'someone-else' })).toBe(false);
     expect(await finishCardChange(v, session, { userId: 'st-ana' })).toBe(true);
     expect(calls.at(-1)!.body.get('default_payment_method')).toBe('pm_new');
+
+    // A newer card stays: going back to the earlier link changes nothing
+    await startCardChange(v, 'st-ana');
+    const newer = `cs_test_${made}`;
+    Object.assign(sessions.get(newer)!, { status: 'complete', setup_intent: { payment_method: 'pm_newer' } });
+    expect(await finishCardChange(v, newer, { userId: 'st-ana' })).toBe(true);
+    calls.length = 0;
+    expect(await finishCardChange(v, session, { userId: 'st-ana' })).toBe(false);
+    expect(calls.some((c) => c.body.has('default_payment_method'))).toBe(false);
   });
 
   it('cannot disconnect while a subscription charges it; afterwards a late payment there is refunded', async () => {
@@ -265,7 +281,11 @@ describe('changing the card and disconnecting the account', () => {
     await a().update(venue).set({ stripeAccount: 'acct_club', stripeReady: true }).where(eq(venue.id, v.id));
     await a().update(membership).set({ stripeAccount: 'acct_club' }).where(eq(membership.stripeSubscription, 'sub_card'));
     await expect(disconnectStripe(v, 'st-ana')).rejects.toThrow('still charging');
-    await a().update(membership).set({ endsAt: new Date() }).where(eq(membership.stripeSubscription, 'sub_card'));
+    // Cancelled, but with a charge Stripe is still retrying
+    await a().update(membership).set({ endsAt: new Date(Date.now() + 86_400_000) }).where(eq(membership.stripeSubscription, 'sub_card'));
+    openInvoices = [{ id: 'in_open' }];
+    await expect(disconnectStripe(v, 'st-ana')).rejects.toThrow('still trying to collect');
+    openInvoices = [];
 
     const { paymentId } = await hold(1140);
     await startCheckout({ ...v, stripeAccount: 'acct_club', stripeReady: true }, paymentId!, {}, undefined);

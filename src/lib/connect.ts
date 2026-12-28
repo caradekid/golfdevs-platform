@@ -2,7 +2,7 @@
  * Each venue gets paid into its own Stripe account (Stripe Connect). Stripe asks the venue for its details and bank
  * account on its own pages; we only keep the account's id and whether it can take cards yet.
  */
-import { and, eq, isNotNull, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull } from 'drizzle-orm';
 import { membership, payment, venue } from '@/db/schema';
 import { BookingError, type Venue } from './bookings';
 import { stripeKey } from './env';
@@ -68,6 +68,13 @@ export async function disconnectStripe(v: Venue, actorId: string) {
     const charging = await tx.select({ id: membership.id }).from(membership).where(and(
       eq(membership.status, 'active'), isNull(membership.endsAt), isNotNull(membership.stripeSubscription), eq(membership.stripeAccount, account)));
     if (charging.length) throw new BookingError('Subscriptions still charging this account: {count}. End them first', { count: charging.length });
+    // Cancelled but still in its paid month: Stripe may be retrying a charge we would no longer hear about
+    const ending = await tx.select({ id: membership.stripeSubscription }).from(membership).where(and(
+      eq(membership.status, 'active'), gt(membership.endsAt, new Date()), isNotNull(membership.stripeSubscription), eq(membership.stripeAccount, account)));
+    for (const { id } of ending) {
+      const { data } = await stripe<{ data: unknown[] }>(`invoices?subscription=${id}&status=open`, undefined, { account }).catch(unreachable);
+      if (data.length) throw new BookingError('Stripe is still trying to collect a subscription fee. Try again later, or cancel that charge in Stripe');
+    }
     const sessions = await tx.select({ id: payment.stripeSession }).from(payment)
       .where(and(eq(payment.status, 'pending'), eq(payment.stripeAccount, account), isNotNull(payment.stripeSession)));
     await tx.update(venue).set({ stripeAccount: null, stripeReady: false }).where(eq(venue.id, v.id));
