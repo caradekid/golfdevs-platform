@@ -105,15 +105,35 @@ To publish on the real site, with its migrations first:
     git push origin main:real
 
 **Daily backup.** It only runs in a private repository, so that nobody else can download the copies: with a public
-clone of the code, keep a private copy for this. In GitHub, under Settings, Secrets and variables, Actions, add `BACKUP_DATABASE_URL` (the direct
-connection of the real database) and `BACKUP_PASSPHRASE` (`openssl rand -hex 32`; keep it in a password manager:
-without it no copy can be opened). From then on the "Backup" task copies the database every night, checks that it
-restores and keeps it encrypted for 30 days. GitHub emails you if it fails. To open a downloaded copy:
+clone of the code, keep a private copy for this. In that private repository, on GitHub, under Settings, Secrets and
+variables, Actions:
+
+1. Add the secrets `BACKUP_DATABASE_URL` (the direct connection of the real database) and `BACKUP_PASSPHRASE`
+   (`openssl rand -hex 32`).
+2. Keep the passphrase outside GitHub too, in a password manager: GitHub never shows it again, and without it no copy
+   can be opened.
+3. Add the variable `COPIAS_ACTIVAS` with the value `si`.
+
+Until that variable exists the "Backup" task shows as skipped. From then on it copies the database every night, checks
+that it restores and keeps it encrypted for 30 days; if a secret is missing or no copy is written, it fails and GitHub
+emails you. Run it once by hand (Actions, Backup, Run workflow) and check there is a file to download. To open it:
 
     BACKUP_PASSPHRASE=... openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:BACKUP_PASSPHRASE -in golf-....dump.enc -out golf.dump
     npm run db:backup:check -- golf.dump
 
 GitHub then stores personal data (encrypted, in the United States): the privacy notice has to say so.
+
+**After restoring a copy, repeat the account deletions made after it was taken**: the copy brings those people's data
+back. Before replacing the damaged database, if it can still be read, list the deleted accounts:
+
+    psql "$DATABASE_URL_ADMIN" -Atc "select id from \"user\" where email like '%@borrado.invalid'" > deleted.txt
+
+Once restored, with `DATABASE_URL_ADMIN` pointing to the restored database, delete them again:
+
+    while read -r id; do echo "select forget_user(:'id')" | psql "$DATABASE_URL_ADMIN" -v id="$id"; done < deleted.txt
+
+If the old database cannot be read, repeat the deletions people asked for by email since the copy. Those made by the
+players themselves cannot be known then.
 
 ## Before real people come in
 

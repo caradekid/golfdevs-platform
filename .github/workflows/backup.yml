@@ -1,5 +1,5 @@
 # Daily copy of the real database: taken, restored to check it works, encrypted and kept 30 days.
-# Does nothing until both secrets exist (docs/deploy.md, "The real site").
+# Skipped until the repository variable COPIAS_ACTIVAS is si (docs/deploy.md, "The real site").
 name: Backup
 on:
   schedule:
@@ -9,6 +9,8 @@ permissions:
   contents: read
 jobs:
   backup:
+    # Until there is something to copy the run shows as skipped, never as a copy made. Once on, anything missing fails
+    if: vars.COPIAS_ACTIVAS == 'si'
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -26,12 +28,13 @@ jobs:
       - name: Copy, check and encrypt
         id: copy
         run: |
+          set -euo pipefail
           # Anyone signed in can download the files of a public repository: never put a copy there
           if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
-            echo "::notice::No backups from a public repository"; exit 0
+            echo "::error::No backups from a public repository"; exit 1
           fi
           if [ -z "$DATABASE_URL_ADMIN" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::notice::Backups are not set up yet"; exit 0
+            echo "::error::Backups are on but BACKUP_DATABASE_URL or BACKUP_PASSPHRASE is missing"; exit 1
           fi
           [ ${#BACKUP_PASSPHRASE} -ge 24 ] || { echo "BACKUP_PASSPHRASE is too short"; exit 1; }
           export PATH="/usr/lib/postgresql/16/bin:$PATH"
@@ -40,9 +43,9 @@ jobs:
           PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres bash scripts/backup-check.sh "$file"
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE -in "$file" -out "$file.enc"
           rm "$file"
+          [ -s "$file.enc" ] || { echo "::error::No copy was written"; exit 1; }
           echo "file=$file.enc" >> "$GITHUB_OUTPUT"
-      - if: steps.copy.outputs.file
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: backup
           path: ${{ steps.copy.outputs.file }}
